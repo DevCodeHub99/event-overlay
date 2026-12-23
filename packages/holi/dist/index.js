@@ -122,7 +122,7 @@ function rgbToString(c, alpha = 1) {
  * Framework-agnostic, zero-dependency HTML5 Canvas engine for plug-and-play event animations.
  *
  * @module event-overlay/engine
- * @version 1.0.5
+ * @version 1.1.0
  * @license MIT
  */
 
@@ -218,6 +218,8 @@ class EventOverlayEngine {
         this._visibilityHandler = null;
         this._keyHandler = null;
         this._controlsEl = null;
+        this._controlsContent = null;
+        this._liveRegion = null;
         this._toggleBtn = null;
         this._controlDot = null;
         this._controlLabel = null;
@@ -304,6 +306,12 @@ class EventOverlayEngine {
         container.appendChild(liveRegion);
         this._liveRegion = liveRegion;
 
+        // Content wrapper so re-renders never detach the aria-live region
+        const contentWrapper = document.createElement('div');
+        contentWrapper.style.cssText = 'display:inline-flex;align-items:center;';
+        container.appendChild(contentWrapper);
+        this._controlsContent = contentWrapper;
+
         document.body.appendChild(container);
         this._controlsEl = container;
 
@@ -326,7 +334,7 @@ class EventOverlayEngine {
 
     _renderControlsContent() {
         if (!this._controlsEl) return;
-        const container = this._controlsEl;
+        const container = this._controlsContent || this._controlsEl;
         container.innerHTML = '';
 
         if (this._dismissed) {
@@ -508,6 +516,8 @@ class EventOverlayEngine {
             this._controlsEl.parentNode.removeChild(this._controlsEl);
         }
         this._controlsEl = null;
+        this._controlsContent = null;
+        this._liveRegion = null;
         this._toggleBtn = null;
         this._controlDot = null;
         this._controlLabel = null;

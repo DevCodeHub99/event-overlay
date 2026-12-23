@@ -7,6 +7,10 @@ export interface ColorRGB {
 }
 
 export interface ChristmasOptions {
+    zIndex?: number;
+    opacity?: number;
+    duration?: number;
+    container?: string;
     enableSnow?: boolean;
     snowCount?: number;
     snowSpeed?: number;
@@ -24,13 +28,10 @@ export interface ChristmasOptions {
 }
 
 export interface ChristmasOverlayProps extends ChristmasOptions {
-    zIndex?: number;
-    opacity?: number;
-    duration?: number;
-    container?: string;
     active?: boolean;
 }
 
+export declare const version: string;
 export declare const CHRISTMAS_COLORS: ColorRGB[];
 export declare const ChristmasEvent: any;
 export declare const EventOverlayEngine: any;
