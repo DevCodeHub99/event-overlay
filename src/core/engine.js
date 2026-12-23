@@ -142,6 +142,7 @@ export class EventOverlayEngine {
     }
 
     _getEventIcon() {
+        if (this.eventId === 'christmas') return '🎄';
         if (this.eventId === 'diwali') return '🪔';
         if (this.eventId === 'holi') return '🎨';
         if (this.eventId === 'independence-day') return '🇮🇳';

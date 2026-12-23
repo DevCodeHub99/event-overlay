@@ -1,9 +1,9 @@
 /**
- * 🎆 @event-overlay/core v1.0.6 — CommonJS
+ * 🎆 @event-overlay/core v1.1.0 — CommonJS
  * @license MIT
  */
 /**
- * 🎆 @event-overlay/core v1.0.6 — Headless Event Overlay Engine
+ * 🎆 @event-overlay/core v1.1.0 — Headless Event Overlay Engine
  * @license MIT
  */
 
@@ -263,6 +263,7 @@ class EventOverlayEngine {
     }
 
     _getEventIcon() {
+        if (this.eventId === 'christmas') return '🎄';
         if (this.eventId === 'diwali') return '🪔';
         if (this.eventId === 'holi') return '🎨';
         if (this.eventId === 'independence-day') return '🇮🇳';
@@ -998,7 +999,7 @@ function isRunning() {
 
 
 const EventOverlay = {
-    version: '1.0.6',
+    version: '1.1.0',
     create,
     start,
     stop,

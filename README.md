@@ -9,8 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DevCodeHub99/event-overlay/releases/tag/v1.0.6"><img src="https://img.shields.io/badge/release-v1.0.6-00bfff?style=flat-square" alt="GitHub Release v1.0.6" /></a>
+  <a href="https://github.com/DevCodeHub99/event-overlay/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/release-v1.1.0-00bfff?style=flat-square" alt="GitHub Release v1.1.0" /></a>
   <a href="https://www.npmjs.com/package/@event-overlay/core"><img src="https://img.shields.io/npm/v/@event-overlay/core.svg?style=flat-square&color=38bdf8&label=@event-overlay/core" alt="npm core version" /></a>
+  <a href="https://www.npmjs.com/package/@event-overlay/christmas"><img src="https://img.shields.io/npm/v/@event-overlay/christmas.svg?style=flat-square&color=2e8b57&label=@event-overlay/christmas" alt="npm christmas version" /></a>
   <a href="https://www.npmjs.com/package/@event-overlay/diwali"><img src="https://img.shields.io/npm/v/@event-overlay/diwali.svg?style=flat-square&color=ffd700&label=@event-overlay/diwali" alt="npm diwali version" /></a>
   <a href="https://www.npmjs.com/package/@event-overlay/holi"><img src="https://img.shields.io/npm/v/@event-overlay/holi.svg?style=flat-square&color=ff1493&label=@event-overlay/holi" alt="npm holi version" /></a>
   <a href="https://www.npmjs.com/package/@event-overlay/independence-day"><img src="https://img.shields.io/npm/v/@event-overlay/independence-day.svg?style=flat-square&color=ff9933&label=@event-overlay/independence-day" alt="npm independence-day version" /></a>
@@ -46,6 +47,7 @@ Install only the package you need — zero bloat:
 
 | Package | Install Command | Size (Gzipped) | Highlights |
 | :--- | :--- | :--- | :--- |
+| **🎄 Christmas** | `npm install @event-overlay/christmas` | ~10 KB | Multilayer snowfall with 6-sided crystals, curved string lights, procedural pine tree & golden sparkle bursts. |
 | **🪔 Diwali** | `npm install @event-overlay/diwali` | ~12 KB | Peony fireworks, clay diyas with organic flickering flames, anar fountains, chakris, sky lanterns & sparkler cursor. |
 | **🎨 Holi** | `npm install @event-overlay/holi` | ~10 KB | Water balloons, sweeping pichkaari streams, gulal powder bursts & ambient watercolor stains. |
 | **🇮🇳 Independence Day** | `npm install @event-overlay/independence-day` | ~12 KB | Flowing tricolor silk waves, waving Tiranga, kites, IAF fighter jet airshows & drifting flower petals. |
@@ -118,14 +120,17 @@ stop();        // Destroy canvas and remove DOM elements
 Add directly before `</body>`:
 
 ```html
+<!-- 🎄 Christmas -->
+<script src="https://cdn.jsdelivr.net/npm/@event-overlay/christmas@1.1.0/dist/index.umd.js" data-autostart></script>
+
 <!-- 🪔 Diwali -->
-<script src="https://cdn.jsdelivr.net/npm/@event-overlay/diwali@1.0.6/dist/index.umd.js" data-autostart></script>
+<script src="https://cdn.jsdelivr.net/npm/@event-overlay/diwali@1.1.0/dist/index.umd.js" data-autostart></script>
 
 <!-- 🎨 Holi -->
-<script src="https://cdn.jsdelivr.net/npm/@event-overlay/holi@1.0.6/dist/index.umd.js" data-autostart></script>
+<script src="https://cdn.jsdelivr.net/npm/@event-overlay/holi@1.1.0/dist/index.umd.js" data-autostart></script>
 
 <!-- 🇮🇳 Independence Day -->
-<script src="https://cdn.jsdelivr.net/npm/@event-overlay/independence-day@1.0.6/dist/index.umd.js" data-autostart></script>
+<script src="https://cdn.jsdelivr.net/npm/@event-overlay/independence-day@1.1.0/dist/index.umd.js" data-autostart></script>
 ```
 
 ---
@@ -166,6 +171,9 @@ To ensure animations never distract users or obscure crucial website content, `@
 
 ### Event-Specific Options
 
+#### 🎄 Christmas (`@event-overlay/christmas`)
+`enableSnow` (`true`), `snowCount` (`90`, `0..240`, mobile cap `60`), `snowSpeed` (`1`, `0..3`, `0` freezes snow & wind), `wind` (`0.25`, `-1..1`), `enableLights` (`true`), `enableTree` (`true`), `enableBursts` (`true`), `colors` (`CHRISTMAS_COLORS`).
+
 #### 🪔 Diwali (`@event-overlay/diwali`)
 `enableFireworks` (`true`), `enableDiyas` (`true`), `enableFountains` (`true`), `enableSpinners` (`true`), `enableLanterns` (`true`), `sparklerCursor` (`true`), `colors` (`ColorRGB[]`).
 
@@ -182,6 +190,7 @@ To ensure animations never distract users or obscure crucial website content, `@
 Full TypeScript declarations are bundled out-of-the-box:
 
 ```typescript
+import type { ChristmasOverlayProps, ChristmasOptions } from '@event-overlay/christmas';
 import type { DiwaliOverlayProps, DiwaliOptions } from '@event-overlay/diwali';
 import type { HoliOverlayProps, HoliOptions } from '@event-overlay/holi';
 import type { IndependenceDayOverlayProps, IndependenceDayOptions } from '@event-overlay/independence-day';

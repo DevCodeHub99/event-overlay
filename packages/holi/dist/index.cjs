@@ -1,5 +1,5 @@
 /**
- * 🎨 @event-overlay/holi v1.0.0 — Standalone UMD
+ * 🎨 @event-overlay/holi v1.1.0 — Standalone UMD
  * @license MIT
  */
 (function (root, factory) {
@@ -14,7 +14,7 @@
     'use strict';
 
 /**
- * 🎨 @event-overlay/holi v1.0.0
+ * 🎨 @event-overlay/holi v1.1.0
  * @license MIT
  */
 
@@ -276,6 +276,7 @@ class EventOverlayEngine {
     }
 
     _getEventIcon() {
+        if (this.eventId === 'christmas') return '🎄';
         if (this.eventId === 'diwali') return '🪔';
         if (this.eventId === 'holi') return '🎨';
         if (this.eventId === 'independence-day') return '🇮🇳';

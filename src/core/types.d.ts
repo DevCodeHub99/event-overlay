@@ -1,6 +1,6 @@
 /**
  * TypeScript Declarations for Event Overlay Framework
- * @version 1.0.5
+ * @version 1.1.0
  * @module @event-overlay/core
  */
 
@@ -20,10 +20,11 @@ export interface EventModule {
     update?(time: number, delta: number, width: number, height: number): void;
     draw(ctx: CanvasRenderingContext2D, width: number, height: number, time: number): void;
     destroy?(): void;
+    triggerBurst?(x: number, y: number): number | void;
 }
 
 export interface EventOverlayOptions {
-    /** Event module identifier (e.g. 'independence-day', 'holi', 'diwali') */
+    /** Event module identifier (e.g. 'independence-day', 'holi', 'diwali', 'christmas') */
     event?: string;
     /** CSS z-index for overlay canvas (default: 99999) */
     zIndex?: number;
@@ -95,6 +96,23 @@ export interface DiwaliOptions {
     onDismiss?: () => void;
 }
 
+export interface ChristmasOptions {
+    enableSnow?: boolean;
+    snowCount?: number;
+    snowSpeed?: number;
+    wind?: number;
+    enableLights?: boolean;
+    enableTree?: boolean;
+    enableBursts?: boolean;
+    colors?: ColorRGB[];
+    showControls?: boolean;
+    controlPosition?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
+    persistPreference?: boolean;
+    respectReducedMotion?: boolean;
+    onToggle?: (paused: boolean) => void;
+    onDismiss?: () => void;
+}
+
 export declare class EventOverlayEngine {
     constructor(options?: EventOverlayOptions);
     eventId: string;
@@ -127,6 +145,8 @@ export declare function getRegisteredEventIds(): string[];
 export declare const IndependenceDayEvent: EventModule;
 export declare const HoliEvent: EventModule;
 export declare const DiwaliEvent: EventModule;
+export declare const ChristmasEvent: EventModule;
+export declare const CHRISTMAS_COLORS: ColorRGB[];
 
 export declare function start(eventName?: string | EventOverlayOptions, options?: EventOverlayOptions): EventOverlayEngine;
 export declare function stop(): void;
@@ -168,10 +188,19 @@ export interface DiwaliOverlayProps extends DiwaliOptions {
     active?: boolean;
 }
 
+export interface ChristmasOverlayProps extends ChristmasOptions {
+    zIndex?: number;
+    opacity?: number;
+    duration?: number;
+    container?: string;
+    active?: boolean;
+}
+
 export declare const EventOverlayReact: FC<EventOverlayReactProps>;
 export declare const IndependenceDayOverlay: FC<IndependenceDayOverlayProps>;
 export declare const HoliOverlay: FC<HoliOverlayProps>;
 export declare const DiwaliOverlay: FC<DiwaliOverlayProps>;
+export declare const ChristmasOverlay: FC<ChristmasOverlayProps>;
 
 declare const EventOverlay: {
     version: string;
@@ -192,6 +221,8 @@ declare const EventOverlay: {
     IndependenceDayEvent: EventModule;
     HoliEvent: EventModule;
     DiwaliEvent: EventModule;
+    ChristmasEvent: EventModule;
+    CHRISTMAS_COLORS: ColorRGB[];
     EventOverlayEngine: typeof EventOverlayEngine;
 };
 

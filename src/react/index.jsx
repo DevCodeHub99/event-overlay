@@ -6,6 +6,7 @@
  *   <EventOverlayReact event="independence-day" />
  *   <EventOverlayReact event="holi" />
  *   <EventOverlayReact event="diwali" />
+ *   <EventOverlayReact event="christmas" />
  */
 import { useEffect, useRef } from 'react';
 import EventOverlay from '../index.js';
