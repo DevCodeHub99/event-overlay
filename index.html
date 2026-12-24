@@ -254,6 +254,17 @@
             white-space: nowrap;
         }
 
+        @media (max-width: 380px) {
+            .event-btn {
+                padding: 8px 6px;
+                gap: 6px;
+                font-size: 0.78rem;
+                line-height: 1.2;
+                white-space: normal;
+                text-align: center;
+            }
+        }
+
         .event-btn:hover {
             background: var(--surface-elevated);
             border-color: var(--border-strong);
@@ -1189,10 +1200,10 @@
                     </div>
 
                     <div class="code-tabs" role="tablist" aria-label="Integration format">
-                        <button type="button" class="code-tab" role="tab" id="tab-react" aria-selected="true" aria-controls="codePanel" data-lang="react">React / Next.js</button>
-                        <button type="button" class="code-tab" role="tab" id="tab-esm" aria-selected="false" aria-controls="codePanel" data-lang="esm">Vanilla ESM</button>
-                        <button type="button" class="code-tab" role="tab" id="tab-cdn" aria-selected="false" aria-controls="codePanel" data-lang="cdn">HTML CDN</button>
-                        <button type="button" class="code-tab" role="tab" id="tab-tsx" aria-selected="false" aria-controls="codePanel" data-lang="tsx">Standalone TSX</button>
+                        <button type="button" class="code-tab" role="tab" id="tab-react" aria-selected="true" tabindex="0" aria-controls="codePanel" data-lang="react">React / Next.js</button>
+                        <button type="button" class="code-tab" role="tab" id="tab-esm" aria-selected="false" tabindex="-1" aria-controls="codePanel" data-lang="esm">Vanilla ESM</button>
+                        <button type="button" class="code-tab" role="tab" id="tab-cdn" aria-selected="false" tabindex="-1" aria-controls="codePanel" data-lang="cdn">HTML CDN</button>
+                        <button type="button" class="code-tab" role="tab" id="tab-tsx" aria-selected="false" tabindex="-1" aria-controls="codePanel" data-lang="tsx">Standalone TSX</button>
                     </div>
 
                     <div class="code-wrap" id="codePanel" role="tabpanel" aria-labelledby="tab-react">
@@ -1854,16 +1865,23 @@
         }
 
         function copyText(text, button, label) {
-            if (!navigator.clipboard) return;
-            navigator.clipboard.writeText(text).then(() => {
-                button.textContent = 'Copied';
-                button.classList.add('is-copied');
-                announce(`${label} copied`);
+            const showFeedback = (message, ok) => {
+                button.textContent = message;
+                button.classList.toggle('is-copied', ok);
+                announce(ok ? `${label} copied` : `${label} copy failed`);
                 setTimeout(() => {
                     button.textContent = 'Copy';
                     button.classList.remove('is-copied');
                 }, 1800);
-            });
+            };
+            if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+                showFeedback('Copy failed', false);
+                return;
+            }
+            navigator.clipboard.writeText(text).then(
+                () => showFeedback('Copied', true),
+                () => showFeedback('Copy failed', false)
+            );
         }
 
         // Event selector buttons
@@ -1895,17 +1913,34 @@
             announce(`${EVENTS[state.activeEvent].name} restarted`);
         });
 
-        // Code integration tabs
-        els.codeTabs.forEach((tab) => {
-            tab.addEventListener('click', () => {
-                state.activeTab = tab.dataset.lang;
-                els.codeTabs.forEach((t) => {
-                    t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
-                });
-                els.codePanel.setAttribute('aria-labelledby', tab.id);
-                if (state.activeEvent) {
-                    updateCodeSnippets(state.activeEvent);
-                }
+        // Code integration tabs (click + roving arrow-key navigation)
+        function activateCodeTab(tab, moveFocus = false) {
+            state.activeTab = tab.dataset.lang;
+            els.codeTabs.forEach((t) => {
+                const selected = t === tab;
+                t.setAttribute('aria-selected', selected ? 'true' : 'false');
+                t.tabIndex = selected ? 0 : -1;
+            });
+            els.codePanel.setAttribute('aria-labelledby', tab.id);
+            if (state.activeEvent) {
+                updateCodeSnippets(state.activeEvent);
+            }
+            if (moveFocus) {
+                tab.focus();
+            }
+        }
+
+        els.codeTabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => activateCodeTab(tab));
+            tab.addEventListener('keydown', (e) => {
+                let targetIndex = -1;
+                if (e.key === 'ArrowRight') targetIndex = (index + 1) % els.codeTabs.length;
+                else if (e.key === 'ArrowLeft') targetIndex = (index - 1 + els.codeTabs.length) % els.codeTabs.length;
+                else if (e.key === 'Home') targetIndex = 0;
+                else if (e.key === 'End') targetIndex = els.codeTabs.length - 1;
+                else return;
+                e.preventDefault();
+                activateCodeTab(els.codeTabs[targetIndex], true);
             });
         });
 
