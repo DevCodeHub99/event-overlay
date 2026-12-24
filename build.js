@@ -37,6 +37,7 @@ const engineSource = fs.readFileSync(path.join(SRC_DIR, 'core', 'engine.js'), 'u
 const holiSource = fs.readFileSync(path.join(SRC_DIR, 'events', 'holi.js'), 'utf-8');
 const independenceSource = fs.readFileSync(path.join(SRC_DIR, 'events', 'independence-day.js'), 'utf-8');
 const diwaliSource = fs.readFileSync(path.join(SRC_DIR, 'events', 'diwali.js'), 'utf-8');
+const christmasSource = fs.readFileSync(path.join(SRC_DIR, 'events', 'christmas.js'), 'utf-8');
 
 const tsxIndep = fs.existsSync(path.join(__dirname, 'IndependenceDayOverlay.tsx'))
     ? fs.readFileSync(path.join(__dirname, 'IndependenceDayOverlay.tsx'), 'utf-8')
@@ -48,6 +49,10 @@ const tsxHoli = fs.existsSync(path.join(__dirname, 'HoliOverlay.tsx'))
 
 const tsxDiwali = fs.existsSync(path.join(__dirname, 'DiwaliOverlay.tsx'))
     ? fs.readFileSync(path.join(__dirname, 'DiwaliOverlay.tsx'), 'utf-8')
+    : '';
+
+const tsxChristmas = fs.existsSync(path.join(__dirname, 'ChristmasOverlay.tsx'))
+    ? fs.readFileSync(path.join(__dirname, 'ChristmasOverlay.tsx'), 'utf-8')
     : '';
 
 const licenseText = fs.existsSync(path.join(__dirname, 'LICENSE'))
@@ -68,6 +73,7 @@ const engineClean = stripInternalExports(engineSource);
 const holiClean = stripInternalExports(holiSource);
 const indepClean = stripInternalExports(independenceSource);
 const diwaliClean = stripInternalExports(diwaliSource);
+const christmasClean = stripInternalExports(christmasSource);
 
 function minify(code) {
     return code
@@ -82,7 +88,7 @@ function minify(code) {
 // 1. Build Unified Bundle (@event-overlay/core)
 // ─────────────────────────────────────────────
 const esmUnified = `/**
- * 🎆 @event-overlay/core v1.0.0 — Unified Bundle
+ * 🎆 @event-overlay/core v${CURRENT_VERSION} — Unified Bundle
  * @license MIT
  */
 
@@ -101,10 +107,14 @@ ${indepClean}
 // ─── DIWALI EVENT ───
 ${diwaliClean}
 
+// ─── CHRISTMAS EVENT ───
+${christmasClean}
+
 // Auto-register built-in events
 registerEvent(IndependenceDayEvent);
 registerEvent(HoliEvent);
 registerEvent(DiwaliEvent);
+registerEvent(ChristmasEvent);
 
 let _activeInstance = null;
 
@@ -184,6 +194,8 @@ export {
     IndependenceDayEvent,
     HoliEvent,
     DiwaliEvent,
+    ChristmasEvent,
+    CHRISTMAS_COLORS,
     filterInPlace,
     randomRange,
     getSafeDPR,
@@ -191,7 +203,7 @@ export {
 };
 
 const EventOverlay = {
-    version: '',
+    version: '${CURRENT_VERSION}',
     start,
     stop,
     pause,
@@ -208,6 +220,8 @@ const EventOverlay = {
     IndependenceDayEvent,
     HoliEvent,
     DiwaliEvent,
+    ChristmasEvent,
+    CHRISTMAS_COLORS,
     EventOverlayEngine
 };
 
@@ -227,7 +241,7 @@ const umdUnifiedCore = esmUnified
     .trim();
 
 const umdUnified = `/**
- * 🎆 @event-overlay/core v1.0.0 — Unified UMD Build
+ * 🎆 @event-overlay/core v${CURRENT_VERSION} — Unified UMD Build
  * @license MIT
  */
 (function (root, factory) {
@@ -275,7 +289,7 @@ fs.writeFileSync(path.join(DIST_DIR, 'event-overlay.cjs'), umdUnified, 'utf-8');
 // 2. Build Dedicated Package: @event-overlay/independence-day
 // ─────────────────────────────────────────────
 const esmIndep = `/**
- * 🇮🇳 @event-overlay/independence-day v1.0.0
+ * 🇮🇳 @event-overlay/independence-day v${CURRENT_VERSION}
  * @license MIT
  */
 
@@ -392,7 +406,7 @@ const umdIndepCore = esmIndep
     .trim();
 
 const umdIndep = `/**
- * 🇮🇳 @event-overlay/independence-day v1.0.0 — Standalone UMD
+ * 🇮🇳 @event-overlay/independence-day v${CURRENT_VERSION} — Standalone UMD
  * @license MIT
  */
 (function (root, factory) {
@@ -443,7 +457,7 @@ fs.writeFileSync(path.join(DIST_DIR, 'events', 'independence-day.umd.js'), umdIn
 // 3. Build Dedicated Package: @event-overlay/holi
 // ─────────────────────────────────────────────
 const esmHoli = `/**
- * 🎨 @event-overlay/holi v1.0.0
+ * 🎨 @event-overlay/holi v${CURRENT_VERSION}
  * @license MIT
  */
 
@@ -562,7 +576,7 @@ const umdHoliCore = esmHoli
     .trim();
 
 const umdHoli = `/**
- * 🎨 @event-overlay/holi v1.0.0 — Standalone UMD
+ * 🎨 @event-overlay/holi v${CURRENT_VERSION} — Standalone UMD
  * @license MIT
  */
 (function (root, factory) {
@@ -610,7 +624,7 @@ fs.writeFileSync(path.join(DIST_DIR, 'events', 'holi.umd.js'), umdHoli, 'utf-8')
 // 3b. Build Dedicated Package: @event-overlay/diwali
 // ─────────────────────────────────────────────
 const esmDiwali = `/**
- * 🪔 @event-overlay/diwali v1.0.0
+ * 🪔 @event-overlay/diwali v${CURRENT_VERSION}
  * @license MIT
  */
 
@@ -729,7 +743,7 @@ const umdDiwaliCore = esmDiwali
     .trim();
 
 const umdDiwali = `/**
- * 🪔 @event-overlay/diwali v1.0.0 — Standalone UMD
+ * 🪔 @event-overlay/diwali v${CURRENT_VERSION} — Standalone UMD
  * @license MIT
  */
 (function (root, factory) {
@@ -798,6 +812,181 @@ export declare const DiwaliOverlay: FC<DiwaliOverlayProps>;
 export default DiwaliOverlay;
 `;
 fs.writeFileSync(path.join(DIST_DIR, 'events', 'diwali.d.ts'), diwaliDts, 'utf-8');
+
+// ─────────────────────────────────────────────
+// 3c. Build Dedicated Package: @event-overlay/christmas
+// ─────────────────────────────────────────────
+const esmChristmas = `/**
+ * 🎄 @event-overlay/christmas v${CURRENT_VERSION}
+ * @license MIT
+ */
+
+// ─── UTILS ───
+${utilsClean}
+
+// ─── CORE ENGINE ───
+${engineClean}
+
+// ─── CHRISTMAS EVENT ───
+${christmasClean}
+
+registerEvent(ChristmasEvent);
+
+let _activeInstance = null;
+
+export function start(options = {}) {
+    if (_activeInstance) {
+        _activeInstance.stop();
+    }
+    const opts = Object.assign({}, options, { event: 'christmas', eventOptions: options });
+    _activeInstance = new EventOverlayEngine(opts);
+    _activeInstance.start();
+    return _activeInstance;
+}
+
+export function stop() {
+    if (_activeInstance) {
+        _activeInstance.stop();
+        _activeInstance = null;
+    }
+}
+export function pause() {
+    if (_activeInstance) {
+        _activeInstance.pause();
+    }
+}
+
+export function resume() {
+    if (_activeInstance) {
+        _activeInstance.resume();
+    }
+}
+
+export function togglePause() {
+    if (_activeInstance) {
+        _activeInstance.togglePause();
+    }
+}
+
+export function isPaused() {
+    return _activeInstance ? _activeInstance.isPaused() : false;
+}
+
+export function dismiss() {
+    if (_activeInstance) {
+        _activeInstance.dismiss();
+    }
+}
+
+export function undismiss() {
+    if (_activeInstance) {
+        _activeInstance.undismiss();
+    }
+}
+
+export function toggle(options = {}) {
+    if (_activeInstance && _activeInstance.isRunning()) {
+        stop();
+    } else {
+        start(options);
+    }
+}
+
+export function isRunning() {
+    return _activeInstance ? _activeInstance.isRunning() : false;
+}
+
+export {
+    ChristmasEvent,
+    CHRISTMAS_COLORS,
+    EventOverlayEngine
+};
+
+const ChristmasOverlay = {
+    version: '${CURRENT_VERSION}',
+    start,
+    stop,
+    pause,
+    resume,
+    togglePause,
+    isPaused,
+    dismiss,
+    undismiss,
+    toggle,
+    isRunning,
+    ChristmasEvent,
+    CHRISTMAS_COLORS,
+    EventOverlayEngine
+};
+
+export default ChristmasOverlay;
+`;
+
+fs.writeFileSync(path.join(DIST_DIR, 'events', 'christmas.js'), esmChristmas, 'utf-8');
+fs.writeFileSync(path.join(DIST_DIR, 'events', 'christmas.min.js'), minify(esmChristmas), 'utf-8');
+
+const umdChristmasCore = esmChristmas
+    .replace(/^export\s+default\s+\w+;\s*$/gm, '')
+    .replace(/^export\s+const\s+/gm, 'const ')
+    .replace(/^export\s+let\s+/gm, 'let ')
+    .replace(/^export\s+function\s+/gm, 'function ')
+    .replace(/^export\s+class\s+/gm, 'class ')
+    .replace(/^export\s+\{[\s\S]*?\};\s*$/gm, '')
+    .trim();
+
+const umdChristmas = `/**
+ * 🎄 @event-overlay/christmas v${CURRENT_VERSION} — Standalone UMD
+ * @license MIT
+ */
+(function (root, factory) {
+    if (typeof define === 'function' && define.amd) {
+        define([], factory);
+    } else if (typeof module === 'object' && module.exports) {
+        module.exports = factory();
+    } else {
+        root.ChristmasOverlay = factory();
+    }
+}(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+${umdChristmasCore}
+
+    if (typeof document !== 'undefined') {
+        var _script = document.currentScript || (function () {
+            var s = document.getElementsByTagName('script');
+            return s[s.length - 1];
+        })();
+        if (_script && _script.hasAttribute('data-autostart')) {
+            var _init = function () {
+                var opts = {};
+                if (_script.getAttribute('data-z-index')) opts.zIndex = parseInt(_script.getAttribute('data-z-index'), 10);
+                if (_script.getAttribute('data-opacity')) opts.opacity = parseFloat(_script.getAttribute('data-opacity'));
+                if (_script.getAttribute('data-duration')) opts.duration = parseInt(_script.getAttribute('data-duration'), 10);
+                if (_script.getAttribute('data-snow-count')) opts.snowCount = parseInt(_script.getAttribute('data-snow-count'), 10);
+                if (_script.getAttribute('data-snow-speed')) opts.snowSpeed = parseFloat(_script.getAttribute('data-snow-speed'));
+                if (_script.getAttribute('data-wind')) opts.wind = parseFloat(_script.getAttribute('data-wind'));
+                ChristmasOverlay.start(opts);
+            };
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', _init);
+            } else {
+                _init();
+            }
+        }
+    }
+
+    return ChristmasOverlay;
+}));
+`;
+fs.writeFileSync(path.join(DIST_DIR, 'events', 'christmas.umd.js'), umdChristmas, 'utf-8');
+
+const christmasDts = `import type { FC } from 'react';
+import { ChristmasOptions, ChristmasOverlayProps } from '../event-overlay';
+export * from '../event-overlay';
+export declare const ChristmasOverlay: FC<ChristmasOverlayProps>;
+export default ChristmasOverlay;
+`;
+fs.writeFileSync(path.join(DIST_DIR, 'events', 'christmas.d.ts'), christmasDts, 'utf-8');
 
 // ─────────────────────────────────────────────
 // 4. Output Dedicated Packages in /packages/*
@@ -2039,6 +2228,339 @@ MIT © [Vikas](https://github.com/DevCodeHub99)
 
 fs.writeFileSync(path.join(pkgDiwaliDir, 'README.md'), diwaliReadmeContent, 'utf-8');
 
+// B3. @event-overlay/christmas
+const pkgChristmasDir = path.join(PACKAGES_DIR, 'christmas');
+fs.mkdirSync(pkgChristmasDir, { recursive: true });
+fs.mkdirSync(path.join(pkgChristmasDir, 'dist'), { recursive: true });
+
+fs.writeFileSync(path.join(pkgChristmasDir, 'dist', 'index.js'), esmChristmas, 'utf-8');
+fs.writeFileSync(path.join(pkgChristmasDir, 'dist', 'index.min.js'), minify(esmChristmas), 'utf-8');
+fs.writeFileSync(path.join(pkgChristmasDir, 'dist', 'index.umd.js'), umdChristmas, 'utf-8');
+fs.writeFileSync(path.join(pkgChristmasDir, 'dist', 'index.cjs'), umdChristmas, 'utf-8');
+fs.writeFileSync(path.join(pkgChristmasDir, 'dist', 'index.d.ts'), `import type { FC } from 'react';
+
+export interface ColorRGB {
+    r: number;
+    g: number;
+    b: number;
+}
+
+export interface ChristmasOptions {
+    zIndex?: number;
+    opacity?: number;
+    duration?: number;
+    container?: string;
+    enableSnow?: boolean;
+    snowCount?: number;
+    snowSpeed?: number;
+    wind?: number;
+    enableLights?: boolean;
+    enableTree?: boolean;
+    enableBursts?: boolean;
+    colors?: ColorRGB[];
+    showControls?: boolean;
+    controlPosition?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
+    persistPreference?: boolean;
+    respectReducedMotion?: boolean;
+    onToggle?: (paused: boolean) => void;
+    onDismiss?: () => void;
+}
+
+export interface ChristmasOverlayProps extends ChristmasOptions {
+    active?: boolean;
+}
+
+export declare const version: string;
+export declare const CHRISTMAS_COLORS: ColorRGB[];
+export declare const ChristmasEvent: any;
+export declare const EventOverlayEngine: any;
+
+export declare function start(options?: ChristmasOptions): any;
+export declare function stop(): void;
+export declare function pause(): void;
+export declare function resume(): void;
+export declare function togglePause(): void;
+export declare function isPaused(): boolean;
+export declare function dismiss(): void;
+export declare function undismiss(): void;
+export declare function toggle(options?: ChristmasOptions): void;
+export declare function isRunning(): boolean;
+
+export declare const ChristmasOverlay: FC<ChristmasOverlayProps>;
+export default ChristmasOverlay;
+`, 'utf-8');
+
+if (tsxChristmas) {
+    const pkgTsxChristmas = tsxChristmas
+        .replace(/from '\.\/src\/core\/engine\.js'/g, "from '../../src/core/engine.js'")
+        .replace(/from '\.\/src\/events\/christmas\.js'/g, "from '../../src/events/christmas.js'");
+    fs.writeFileSync(path.join(pkgChristmasDir, 'ChristmasOverlay.tsx'), pkgTsxChristmas, 'utf-8');
+}
+fs.writeFileSync(path.join(pkgChristmasDir, 'LICENSE'), licenseText, 'utf-8');
+const reactChristmasJs = `import { useEffect, useRef } from 'react';
+import { EventOverlayEngine } from './index.js';
+
+export function ChristmasOverlay({
+    zIndex = 99999,
+    opacity = 0.95,
+    enableSnow = true,
+    snowCount = 90,
+    snowSpeed = 1,
+    wind = 0.25,
+    enableLights = true,
+    enableTree = true,
+    enableBursts = true,
+    colors,
+    duration = 0,
+    container,
+    showControls = true,
+    controlPosition = 'bottom-right',
+    persistPreference = true,
+    respectReducedMotion = true,
+    onToggle,
+    onDismiss,
+    active = true
+} = {}) {
+    const engineRef = useRef(null);
+
+    useEffect(() => {
+        if (!active) return;
+
+        engineRef.current = new EventOverlayEngine({
+            event: 'christmas',
+            zIndex,
+            opacity,
+            duration,
+            container,
+            showControls,
+            controlPosition,
+            persistPreference,
+            respectReducedMotion,
+            onToggle,
+            onDismiss,
+            eventOptions: {
+                enableSnow,
+                snowCount,
+                snowSpeed,
+                wind,
+                enableLights,
+                enableTree,
+                enableBursts,
+                colors
+            }
+        });
+        engineRef.current.start();
+
+        return () => {
+            if (engineRef.current) {
+                engineRef.current.stop();
+                engineRef.current = null;
+            }
+        };
+    }, [
+        active,
+        zIndex,
+        opacity,
+        enableSnow,
+        snowCount,
+        snowSpeed,
+        wind,
+        enableLights,
+        enableTree,
+        enableBursts,
+        colors,
+        duration,
+        container,
+        showControls,
+        controlPosition,
+        persistPreference,
+        respectReducedMotion
+    ]);
+
+    return null;
+}
+
+export default ChristmasOverlay;
+`;
+fs.writeFileSync(path.join(pkgChristmasDir, 'dist', 'react.js'), reactChristmasJs, 'utf-8');
+fs.writeFileSync(path.join(pkgChristmasDir, 'dist', 'react.d.ts'), `import type { FC } from 'react';
+import type { ChristmasOverlayProps } from './index';
+export * from './index';
+export declare const ChristmasOverlay: FC<ChristmasOverlayProps>;
+export default ChristmasOverlay;
+`, 'utf-8');
+
+const pkgChristmasJson = {
+    name: "@event-overlay/christmas",
+    version: CURRENT_VERSION,
+    type: "module",
+    description: "🎄 Atmospheric Christmas at Dusk celebration overlay with multilayer snowfall, curved string lights, procedural tree, and golden sparkle bursts. Zero dependencies.",
+    main: "dist/index.cjs",
+    module: "dist/index.js",
+    types: "dist/index.d.ts",
+    browser: "dist/index.umd.js",
+    exports: {
+        ".": {
+            import: "./dist/index.js",
+            require: "./dist/index.cjs",
+            types: "./dist/index.d.ts",
+            default: "./dist/index.js"
+        },
+        "./react": {
+            import: "./dist/react.js",
+            types: "./dist/react.d.ts",
+            default: "./dist/react.js"
+        },
+        "./umd": "./dist/index.umd.js"
+    },
+    sideEffects: false,
+    peerDependencies: {
+        react: ">=16.8.0"
+    },
+    peerDependenciesMeta: {
+        react: {
+            optional: true
+        }
+    },
+    publishConfig: {
+        access: "public"
+    },
+    keywords: [
+        "christmas",
+        "christmas-overlay",
+        "snow",
+        "snowfall",
+        "string-lights",
+        "christmas-tree",
+        "sparkle",
+        "holiday-overlay",
+        "winter-overlay",
+        "celebration-overlay",
+        "festive-overlay",
+        "react-christmas",
+        "nextjs-overlay",
+        "canvas-overlay",
+        "zero-dependency"
+    ],
+    author: "Vikas",
+    license: "MIT",
+    repository: {
+        type: "git",
+        url: "git+https://github.com/DevCodeHub99/event-overlay.git",
+        directory: "packages/christmas"
+    }
+};
+fs.writeFileSync(path.join(pkgChristmasDir, 'package.json'), JSON.stringify(pkgChristmasJson, null, 2), 'utf-8');
+
+const christmasReadmeContent = `<p align="center">
+  <span style="font-size: 72px;">🎄</span>
+</p>
+
+<h1 align="center">@event-overlay/christmas</h1>
+
+<p align="center">
+  <strong>Atmospheric Christmas at Dusk celebration overlay for React, Next.js, Vue, and Vanilla JS. Multilayer snowfall, curved string lights, procedural tree, and golden sparkle bursts.</strong>
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@event-overlay/christmas"><img src="https://img.shields.io/npm/v/@event-overlay/christmas.svg?style=flat-square&color=2e8b57" alt="npm version" /></a>
+  <img src="https://img.shields.io/badge/dependencies-0-brightgreen?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/framework-agnostic-9400d3?style=flat-square" alt="Framework Agnostic" />
+  <img src="https://img.shields.io/badge/typescript-ready-3178c6?style=flat-square" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/license-MIT-ffdf00?style=flat-square" alt="MIT License" />
+</p>
+
+---
+
+## 🎄 Overview
+
+Bring **Christmas at Dusk** to any website or web app with zero runtime dependencies. Transparent Canvas 2D overlay with built-in WCAG controls and reduced-motion support.
+
+- ❄️ **Multilayer Snowfall**: 3 depth layers with cached 6-sided snow crystals in the foreground and frame-independent wind physics.
+- 💡 **Upper String Lights**: Curved quadratic Bézier cable with sockets, cached glow sprites, and gentle independent twinkle.
+- 🌲 **Procedural Christmas Tree**: Cached static pine geometry, snow caps, ornaments, golden star topper, and dynamic fairy lights (responsive/hidden on tiny viewports).
+- ✨ **Golden Sparkle Bursts**: Bounded particle pool via \`triggerBurst(x, y)\` with short cooldown.
+
+---
+
+## 📦 Installation
+
+\`\`\`bash
+npm install @event-overlay/christmas
+\`\`\`
+
+---
+
+## 🚀 Quick Start
+
+### React & Next.js
+
+\`\`\`tsx
+import { ChristmasOverlay } from '@event-overlay/christmas/react';
+
+export default function App() {
+  return (
+    <main>
+      <ChristmasOverlay
+        enableSnow={true}
+        snowCount={90}
+        snowSpeed={1}
+        wind={0.25}
+        enableLights={true}
+        enableTree={true}
+        enableBursts={true}
+      />
+      <h1>Merry Christmas! 🎄✨</h1>
+    </main>
+  );
+}
+\`\`\`
+
+### Vanilla JavaScript
+
+\`\`\`javascript
+import { start, stop } from '@event-overlay/christmas';
+
+const overlay = start({
+  snowCount: 90,
+  snowSpeed: 1,
+  wind: 0.25,
+  enableLights: true,
+  enableTree: true,
+  enableBursts: true
+});
+\`\`\`
+
+### HTML CDN
+
+\`\`\`html
+<script src="https://cdn.jsdelivr.net/npm/@event-overlay/christmas@${CURRENT_VERSION}/dist/index.umd.js" data-autostart></script>
+\`\`\`
+
+---
+
+## ⚙️ Options
+
+| Prop / Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| \`enableSnow\` | \`boolean\` | \`true\` | Enable multilayer snowfall. |
+| \`snowCount\` | \`number\` | \`90\` | Snowflake count (\`0..240\`, capped at \`60\` on mobile). |
+| \`snowSpeed\` | \`number\` | \`1\` | Fall & wind speed multiplier (\`0..3\`; \`0\` freezes snow and wind). |
+| \`wind\` | \`number\` | \`0.25\` | Horizontal wind drift (\`-1..1\`). |
+| \`enableLights\` | \`boolean\` | \`true\` | Enable upper curved string lights. |
+| \`enableTree\` | \`boolean\` | \`true\` | Enable bottom-left procedural Christmas tree. |
+| \`enableBursts\` | \`boolean\` | \`true\` | Enable golden sparkle bursts via \`triggerBurst(x, y)\`. |
+| \`colors\` | \`ColorRGB[]\` | \`CHRISTMAS_COLORS\` | Custom RGB palette for lights, ornaments, and sparkles. |
+
+---
+
+## 📄 License
+
+MIT © [Vikas](https://github.com/DevCodeHub99)
+`;
+
+fs.writeFileSync(path.join(pkgChristmasDir, 'README.md'), christmasReadmeContent, 'utf-8');
+
 // C. @event-overlay/core (Pure Headless Engine, 0 festival bloat)
 const pkgCoreDir = path.join(PACKAGES_DIR, 'core');
 fs.mkdirSync(pkgCoreDir, { recursive: true });
@@ -2364,5 +2886,6 @@ console.log('✅ Monorepo Build Complete!');
 console.log('   📦 @event-overlay/independence-day  -> packages/independence-day');
 console.log('   📦 @event-overlay/holi              -> packages/holi');
 console.log('   📦 @event-overlay/diwali            -> packages/diwali');
+console.log('   📦 @event-overlay/christmas         -> packages/christmas');
 console.log('   📦 @event-overlay/core              -> packages/core');
 console.log('   📁 Legacy Unified dist/             -> dist/');

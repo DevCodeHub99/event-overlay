@@ -1,0 +1,60 @@
+{
+  "name": "@event-overlay/christmas",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "🎄 Atmospheric Christmas at Dusk celebration overlay with multilayer snowfall, curved string lights, procedural tree, and golden sparkle bursts. Zero dependencies.",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "browser": "dist/index.umd.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "import": "./dist/react.js",
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./umd": "./dist/index.umd.js"
+  },
+  "sideEffects": false,
+  "peerDependencies": {
+    "react": ">=16.8.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "christmas",
+    "christmas-overlay",
+    "snow",
+    "snowfall",
+    "string-lights",
+    "christmas-tree",
+    "sparkle",
+    "holiday-overlay",
+    "winter-overlay",
+    "celebration-overlay",
+    "festive-overlay",
+    "react-christmas",
+    "nextjs-overlay",
+    "canvas-overlay",
+    "zero-dependency"
+  ],
+  "author": "Vikas",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DevCodeHub99/event-overlay.git",
+    "directory": "packages/christmas"
+  }
+}

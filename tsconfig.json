@@ -17,7 +17,8 @@
     "packages/**/*",
     "IndependenceDayOverlay.tsx",
     "HoliOverlay.tsx",
-    "DiwaliOverlay.tsx"
+    "DiwaliOverlay.tsx",
+    "ChristmasOverlay.tsx"
   ],
   "exclude": [
     "node_modules",

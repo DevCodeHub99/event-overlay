@@ -9,6 +9,10 @@ permissions:
   contents: read
   id-token: write # Required for generating NPM provenance (SLSA security standard)
 
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
 jobs:
   publish-npm:
     runs-on: ubuntu-latest
@@ -26,14 +30,26 @@ jobs:
         run: npm install -g npm@latest
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build Packages
         run: npm run build
 
+      - name: Typecheck & Test
+        run: npm run typecheck && npm test
+
       - name: Publish to NPM
+        shell: bash
         run: |
-          npm publish ./packages/core --access public --provenance || true
-          npm publish ./packages/diwali --access public --provenance || true
-          npm publish ./packages/holi --access public --provenance || true
-          npm publish ./packages/independence-day --access public --provenance || true
+          set -euo pipefail
+          for dir in core christmas diwali holi independence-day; do
+            pkg_json="./packages/$dir/package.json"
+            name="$(node -p "require('$pkg_json').name")"
+            version="$(node -p "require('$pkg_json').version")"
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "Skipping $name@$version (already published)"
+            else
+              echo "Publishing $name@$version from ./packages/$dir"
+              npm publish "./packages/$dir" --access public --provenance
+            fi
+          done

@@ -2,7 +2,7 @@
  * 🎆 Event Overlay — Framework-agnostic pluggable event overlay engine
  *
  * @module event-overlay
- * @version 1.0.5
+ * @version 1.1.0
  * @license MIT
  */
 
@@ -15,11 +15,13 @@ import {
 import { IndependenceDayEvent } from './events/independence-day.js';
 import { HoliEvent } from './events/holi.js';
 import { DiwaliEvent } from './events/diwali.js';
+import { ChristmasEvent, CHRISTMAS_COLORS } from './events/christmas.js';
 
 // Auto-register built-in event modules
 registerEvent(IndependenceDayEvent);
 registerEvent(HoliEvent);
 registerEvent(DiwaliEvent);
+registerEvent(ChristmasEvent);
 
 // Singleton active instance pointer
 let _activeInstance = null;
@@ -145,11 +147,13 @@ export {
     EventOverlayEngine,
     IndependenceDayEvent,
     HoliEvent,
-    DiwaliEvent
+    DiwaliEvent,
+    ChristmasEvent,
+    CHRISTMAS_COLORS
 };
 
 const EventOverlay = {
-    version: '1.0.5',
+    version: '1.1.0',
     start,
     stop,
     pause,
@@ -167,6 +171,8 @@ const EventOverlay = {
     IndependenceDayEvent,
     HoliEvent,
     DiwaliEvent,
+    ChristmasEvent,
+    CHRISTMAS_COLORS,
     EventOverlayEngine
 };
 

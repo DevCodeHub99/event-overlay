@@ -267,6 +267,13 @@
             filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.4));
         }
 
+        h1.christmas-theme {
+            background: linear-gradient(135deg, #FFD166 0%, #FFF8E7 38%, #A8DAFF 70%, #2E8B57 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 22px rgba(255, 209, 102, 0.35));
+        }
+
         p.hero-desc {
             font-size: clamp(0.95rem, 2.5vw, 1.12rem);
             color: var(--text-secondary);
@@ -884,7 +891,7 @@
             <div class="nav-brand">
                 <span class="brand-icon">🎆</span>
                 <span class="brand-title">event-overlay</span>
-                <span class="brand-version">v1.0.5</span>
+                <span class="brand-version">v1.1.0</span>
             </div>
             <div class="nav-links">
                 <a href="https://github.com/DevCodeHub99/event-overlay" target="_blank" rel="noopener noreferrer" class="nav-gh-link">
@@ -925,6 +932,10 @@
                     <button class="nav-btn active" data-event="diwali">
                         <span>🪔</span>
                         <span>Diwali Festival</span>
+                    </button>
+                    <button class="nav-btn" data-event="christmas">
+                        <span>🎄</span>
+                        <span>Christmas</span>
                     </button>
                 </div>
             </div>
@@ -1070,6 +1081,16 @@ start('diwali');</code></pre>
                 enableLanterns: true,
                 sparklerCursor: true,
                 opacity: 0.95
+            },
+            'christmas': {
+                enableSnow: true,
+                snowCount: 90,
+                snowSpeed: 1,
+                wind: 0.25,
+                enableLights: true,
+                enableTree: true,
+                enableBursts: true,
+                opacity: 0.95
             }
         };
 
@@ -1092,6 +1113,12 @@ start('diwali');</code></pre>
                 { name: '🎆 Aatishbaji Sky Show', cfg: { enableFireworks: true, enableDiyas: false, enableFountains: false, enableSpinners: false, enableLanterns: true, sparklerCursor: true, opacity: 0.95 } },
                 { name: '🪔 Peaceful Diya Garland', cfg: { enableFireworks: false, enableDiyas: true, enableFountains: false, enableSpinners: false, enableLanterns: true, sparklerCursor: false, opacity: 0.95 } },
                 { name: '🌋 Anar & Chakri Ground Show', cfg: { enableFireworks: false, enableDiyas: true, enableFountains: true, enableSpinners: true, enableLanterns: false, sparklerCursor: true, opacity: 0.95 } }
+            ],
+            'christmas': [
+                { name: '🎄 Christmas at Dusk', cfg: { enableSnow: true, snowCount: 90, snowSpeed: 1, wind: 0.25, enableLights: true, enableTree: true, enableBursts: true, opacity: 0.95 } },
+                { name: '❄️ Heavy Snowfall', cfg: { enableSnow: true, snowCount: 190, snowSpeed: 1.6, wind: 0.55, enableLights: true, enableTree: true, enableBursts: true, opacity: 0.95 } },
+                { name: '💡 Quiet String Lights', cfg: { enableSnow: false, snowCount: 0, snowSpeed: 1, wind: 0, enableLights: true, enableTree: false, enableBursts: false, opacity: 0.95 } },
+                { name: '✨ Subtle Ambient', cfg: { enableSnow: true, snowCount: 45, snowSpeed: 0.65, wind: 0.1, enableLights: true, enableTree: true, enableBursts: true, opacity: 0.65 } }
             ]
         };
 
@@ -1162,7 +1189,7 @@ start('diwali');</code></pre>
 
             if (activeEvent === 'independence-day') {
                 heroTitle.textContent = 'Independence Day Overlay';
-                heroTitle.classList.remove('holi-theme', 'diwali-theme');
+                heroTitle.classList.remove('holi-theme', 'diwali-theme', 'christmas-theme');
                 heroSubtitle.textContent = 'Patriotic celebration featuring waving Indian flags (Tiranga), flowing tricolor silk waves, flying kites, airshow jets & fireworks.';
 
                 container.innerHTML = `
@@ -1241,7 +1268,7 @@ start('diwali');</code></pre>
 
             } else if (activeEvent === 'holi') {
                 heroTitle.textContent = 'Holi Festival Overlay';
-                heroTitle.classList.remove('diwali-theme');
+                heroTitle.classList.remove('diwali-theme', 'christmas-theme');
                 heroTitle.classList.add('holi-theme');
                 heroSubtitle.textContent = 'Vibrant celebration featuring bursting water balloons, sweeping pichkaari streams, splash physics & ambient color corners.';
 
@@ -1285,7 +1312,7 @@ start('diwali');</code></pre>
 
             } else if (activeEvent === 'diwali') {
                 heroTitle.textContent = 'Diwali Festival of Lights';
-                heroTitle.classList.remove('holi-theme');
+                heroTitle.classList.remove('holi-theme', 'christmas-theme');
                 heroTitle.classList.add('diwali-theme');
                 heroSubtitle.textContent = 'Radiant celebration featuring grand aerial firework shells, glowing clay diyas, anar fountains, ground chakris & sky lanterns.';
 
@@ -1360,6 +1387,92 @@ start('diwali');</code></pre>
                     <tr><td class="prop-name">opacity</td><td><span class="type-pill">number</span></td><td><span class="val-default">0.95</span></td><td>Overall canvas opacity from 0.0 to 1.0</td></tr>
                     <tr><td class="prop-name">duration</td><td><span class="type-pill">number</span></td><td><span class="val-default">0</span></td><td>Auto-stop timer in ms (0 = runs continuously)</td></tr>
                 `;
+            } else if (activeEvent === 'christmas') {
+                heroTitle.textContent = 'Christmas at Dusk';
+                heroTitle.classList.remove('holi-theme', 'diwali-theme');
+                heroTitle.classList.add('christmas-theme');
+                heroSubtitle.textContent = 'Atmospheric winter overlay featuring multilayer snowfall with crystals, curved string lights, procedural pine tree & golden sparkle bursts.';
+
+                container.innerHTML = `
+                    <div class="control-row">
+                        <div class="control-meta">
+                            <span class="control-name">❄️ Multilayer Snowfall</span>
+                            <span class="control-val-badge">${configs[activeEvent].enableSnow ? 'ON' : 'OFF'}</span>
+                        </div>
+                        <input type="range" id="slChSnow" aria-label="Multilayer snowfall toggle" min="0" max="1" step="1" value="${configs[activeEvent].enableSnow ? 1 : 0}">
+                    </div>
+                    <div class="control-row">
+                        <div class="control-meta">
+                            <span class="control-name">🌨️ Snowflake Count</span>
+                            <span class="control-val-badge">${configs[activeEvent].snowCount}</span>
+                        </div>
+                        <input type="range" id="slChSnowCount" aria-label="Snowflake count" min="0" max="240" step="5" value="${configs[activeEvent].snowCount}">
+                    </div>
+                    <div class="control-row">
+                        <div class="control-meta">
+                            <span class="control-name">⏩ Snow Speed</span>
+                            <span class="control-val-badge">${configs[activeEvent].snowSpeed}</span>
+                        </div>
+                        <input type="range" id="slChSnowSpeed" aria-label="Snow speed" min="0" max="3" step="0.1" value="${configs[activeEvent].snowSpeed}">
+                    </div>
+                    <div class="control-row">
+                        <div class="control-meta">
+                            <span class="control-name">💨 Wind Drift</span>
+                            <span class="control-val-badge">${configs[activeEvent].wind}</span>
+                        </div>
+                        <input type="range" id="slChWind" aria-label="Wind drift" min="-1" max="1" step="0.05" value="${configs[activeEvent].wind}">
+                    </div>
+                    <div class="control-row">
+                        <div class="control-meta">
+                            <span class="control-name">💡 Upper String Lights</span>
+                            <span class="control-val-badge">${configs[activeEvent].enableLights ? 'ON' : 'OFF'}</span>
+                        </div>
+                        <input type="range" id="slChLights" aria-label="Upper string lights toggle" min="0" max="1" step="1" value="${configs[activeEvent].enableLights ? 1 : 0}">
+                    </div>
+                    <div class="control-row">
+                        <div class="control-meta">
+                            <span class="control-name">🎄 Christmas Tree</span>
+                            <span class="control-val-badge">${configs[activeEvent].enableTree ? 'ON' : 'OFF'}</span>
+                        </div>
+                        <input type="range" id="slChTree" aria-label="Christmas tree toggle" min="0" max="1" step="1" value="${configs[activeEvent].enableTree ? 1 : 0}">
+                    </div>
+                    <div class="control-row">
+                        <div class="control-meta">
+                            <span class="control-name">✨ Sparkle Bursts (Click)</span>
+                            <span class="control-val-badge">${configs[activeEvent].enableBursts ? 'ON' : 'OFF'}</span>
+                        </div>
+                        <input type="range" id="slChBursts" aria-label="Sparkle bursts toggle" min="0" max="1" step="1" value="${configs[activeEvent].enableBursts ? 1 : 0}">
+                    </div>
+                    <div class="control-row">
+                        <div class="control-meta">
+                            <span class="control-name">✨ Overall Canvas Opacity</span>
+                            <span class="control-val-badge">${configs[activeEvent].opacity}</span>
+                        </div>
+                        <input type="range" id="slOpacity" aria-label="Overall canvas opacity" min="0.1" max="1.0" step="0.05" value="${configs[activeEvent].opacity}">
+                    </div>
+                `;
+
+                document.getElementById('slChSnow').addEventListener('input', (e) => { configs[activeEvent].enableSnow = e.target.value === '1'; startOverlay(); renderUI(); });
+                document.getElementById('slChSnowCount').addEventListener('input', (e) => { configs[activeEvent].snowCount = parseInt(e.target.value, 10); startOverlay(); renderUI(); });
+                document.getElementById('slChSnowSpeed').addEventListener('input', (e) => { configs[activeEvent].snowSpeed = parseFloat(e.target.value); startOverlay(); renderUI(); });
+                document.getElementById('slChWind').addEventListener('input', (e) => { configs[activeEvent].wind = parseFloat(e.target.value); startOverlay(); renderUI(); });
+                document.getElementById('slChLights').addEventListener('input', (e) => { configs[activeEvent].enableLights = e.target.value === '1'; startOverlay(); renderUI(); });
+                document.getElementById('slChTree').addEventListener('input', (e) => { configs[activeEvent].enableTree = e.target.value === '1'; startOverlay(); renderUI(); });
+                document.getElementById('slChBursts').addEventListener('input', (e) => { configs[activeEvent].enableBursts = e.target.value === '1'; startOverlay(); renderUI(); });
+                document.getElementById('slOpacity').addEventListener('input', (e) => { configs[activeEvent].opacity = parseFloat(e.target.value); startOverlay(); renderUI(); });
+
+                tableBody.innerHTML = `
+                    <tr><td class="prop-name">enableSnow</td><td><span class="type-pill">boolean</span></td><td><span class="val-default">true</span></td><td>Enable multilayer snowfall with 6-sided foreground crystals</td></tr>
+                    <tr><td class="prop-name">snowCount</td><td><span class="type-pill">number</span></td><td><span class="val-default">90</span></td><td>Snowflake count (0 to 240, capped at 60 on mobile viewports)</td></tr>
+                    <tr><td class="prop-name">snowSpeed</td><td><span class="type-pill">number</span></td><td><span class="val-default">1</span></td><td>Snow & wind speed multiplier (0 to 3; 0 freezes snow and wind)</td></tr>
+                    <tr><td class="prop-name">wind</td><td><span class="type-pill">number</span></td><td><span class="val-default">0.25</span></td><td>Horizontal wind drift (-1 to 1)</td></tr>
+                    <tr><td class="prop-name">enableLights</td><td><span class="type-pill">boolean</span></td><td><span class="val-default">true</span></td><td>Curved upper string lights with sockets and gentle twinkle</td></tr>
+                    <tr><td class="prop-name">enableTree</td><td><span class="type-pill">boolean</span></td><td><span class="val-default">true</span></td><td>Bottom-left procedural Christmas tree (hidden on tiny viewports)</td></tr>
+                    <tr><td class="prop-name">enableBursts</td><td><span class="type-pill">boolean</span></td><td><span class="val-default">true</span></td><td>Golden sparkle bursts via triggerBurst(x, y)</td></tr>
+                    <tr><td class="prop-name">colors</td><td><span class="type-pill">ColorRGB[]</span></td><td><span class="val-default">CHRISTMAS_COLORS</span></td><td>Custom RGB palette for lights, ornaments, and sparkles</td></tr>
+                    <tr><td class="prop-name">opacity</td><td><span class="type-pill">number</span></td><td><span class="val-default">0.95</span></td><td>Overall canvas opacity from 0.0 to 1.0</td></tr>
+                    <tr><td class="prop-name">duration</td><td><span class="type-pill">number</span></td><td><span class="val-default">0</span></td><td>Auto-stop timer in ms (0 = runs continuously)</td></tr>
+                `;
             }
 
             updateCodeSnippets();
@@ -1384,6 +1497,11 @@ start('diwali');</code></pre>
                 componentName = 'DiwaliOverlay';
                 reactSnippetProps = 'enableFireworks={true} enableDiyas={true} sparklerCursor={true}';
                 esmSnippetProps = 'enableFireworks: true,\n    enableDiyas: true,\n    sparklerCursor: true';
+            } else if (activeEvent === 'christmas') {
+                pkgName = '@event-overlay/christmas';
+                componentName = 'ChristmasOverlay';
+                reactSnippetProps = 'enableSnow={true} snowCount={90} enableLights={true} enableTree={true}';
+                esmSnippetProps = 'enableSnow: true,\n    snowCount: 90,\n    snowSpeed: 1,\n    wind: 0.25,\n    enableLights: true,\n    enableTree: true,\n    enableBursts: true';
             }
 
             let snippet = '';

@@ -1,5 +1,5 @@
 /**
- * 🎆 @event-overlay/core v1.0.6 — UMD
+ * 🎆 @event-overlay/core v1.1.0 — UMD
  * @license MIT
  */
 (function (root, factory) {
@@ -13,7 +13,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
     'use strict';
 /**
- * 🎆 @event-overlay/core v1.0.6 — Headless Event Overlay Engine
+ * 🎆 @event-overlay/core v1.1.0 — Headless Event Overlay Engine
  * @license MIT
  */
 
@@ -134,7 +134,7 @@ function rgbToString(c, alpha = 1) {
  * Framework-agnostic, zero-dependency HTML5 Canvas engine for plug-and-play event animations.
  *
  * @module event-overlay/engine
- * @version 1.0.5
+ * @version 1.1.0
  * @license MIT
  */
 
@@ -230,6 +230,8 @@ class EventOverlayEngine {
         this._visibilityHandler = null;
         this._keyHandler = null;
         this._controlsEl = null;
+        this._controlsContent = null;
+        this._liveRegion = null;
         this._toggleBtn = null;
         this._controlDot = null;
         this._controlLabel = null;
@@ -273,6 +275,7 @@ class EventOverlayEngine {
     }
 
     _getEventIcon() {
+        if (this.eventId === 'christmas') return '🎄';
         if (this.eventId === 'diwali') return '🪔';
         if (this.eventId === 'holi') return '🎨';
         if (this.eventId === 'independence-day') return '🇮🇳';
@@ -315,6 +318,12 @@ class EventOverlayEngine {
         container.appendChild(liveRegion);
         this._liveRegion = liveRegion;
 
+        // Content wrapper so re-renders never detach the aria-live region
+        const contentWrapper = document.createElement('div');
+        contentWrapper.style.cssText = 'display:inline-flex;align-items:center;';
+        container.appendChild(contentWrapper);
+        this._controlsContent = contentWrapper;
+
         document.body.appendChild(container);
         this._controlsEl = container;
 
@@ -337,7 +346,7 @@ class EventOverlayEngine {
 
     _renderControlsContent() {
         if (!this._controlsEl) return;
-        const container = this._controlsEl;
+        const container = this._controlsContent || this._controlsEl;
         container.innerHTML = '';
 
         if (this._dismissed) {
@@ -519,6 +528,8 @@ class EventOverlayEngine {
             this._controlsEl.parentNode.removeChild(this._controlsEl);
         }
         this._controlsEl = null;
+        this._controlsContent = null;
+        this._liveRegion = null;
         this._toggleBtn = null;
         this._controlDot = null;
         this._controlLabel = null;
@@ -1008,7 +1019,7 @@ function isRunning() {
 
 
 const EventOverlay = {
-    version: '1.0.6',
+    version: '1.1.0',
     create,
     start,
     stop,

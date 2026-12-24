@@ -58,16 +58,19 @@ class MockElement {
     }
 
     querySelector(selector) {
+        const findMatch = (el, pred) => {
+            for (const c of el.children) {
+                if (pred(c)) return c;
+                const nested = findMatch(c, pred);
+                if (nested) return nested;
+            }
+            return null;
+        };
         if (selector === 'button') {
-            const findBtn = (el) => {
-                for (const c of el.children) {
-                    if (c.tagName === 'BUTTON') return c;
-                    const nested = findBtn(c);
-                    if (nested) return nested;
-                }
-                return null;
-            };
-            return findBtn(this);
+            return findMatch(this, (c) => c.tagName === 'BUTTON');
+        }
+        if (selector === '[aria-live="polite"]') {
+            return findMatch(this, (c) => c.getAttribute('aria-live') === 'polite');
         }
         return null;
     }
@@ -145,6 +148,11 @@ console.log('Step 2: Pausing overlay');
 engine.pause();
 assert.strictEqual(engine.isPaused(), true, 'Engine should be paused');
 assert.strictEqual(engine.isRunning(), false, 'isRunning should be false when paused');
+{
+    const controls = document.querySelector('[role="region"]');
+    const live = controls && controls.querySelector('[aria-live="polite"]');
+    assert(live && live.parentNode === controls, 'aria-live="polite" region must remain connected after pause()');
+}
 
 // Test 2: Dismiss (Click ✕)
 console.log('Step 3: Dismissing overlay (clicking ✕)');
@@ -152,13 +160,17 @@ engine.dismiss();
 assert.strictEqual(engine.isDismissed(), true, 'Engine should be dismissed');
 assert.strictEqual(sessionStorage.getItem('event_overlay_dismissed'), 'true', 'sessionStorage should remember dismissed state');
 
-// Verify launcher button is rendered in DOM
+// Verify launcher button and aria-live region are rendered in DOM
 const controlsEl = document.querySelector('[role="region"]');
 assert(controlsEl, 'Controls container should exist in DOM');
 const launcherBtn = controlsEl.querySelector('button');
 assert(launcherBtn, 'Launcher button should exist');
 assert(launcherBtn.innerHTML.includes('🪔'), 'Launcher button should contain Diwali lamp icon');
-console.log('✅ Launcher badge [ 🪔 ] is present in DOM');
+{
+    const live = controlsEl.querySelector('[aria-live="polite"]');
+    assert(live && live.parentNode === controlsEl, 'aria-live="polite" region must remain connected after dismiss()');
+}
+console.log('✅ Launcher badge [ 🪔 ] and connected aria-live region are present in DOM');
 
 // Test 3: Restart engine when in dismissed state
 console.log('Step 4: Calling engine.start() while dismissed');
@@ -166,7 +178,11 @@ engine.start();
 assert.strictEqual(engine.isDismissed(), false, 'Calling start() should undismiss');
 assert.strictEqual(engine.isPaused(), false, 'Calling start() should resume');
 assert.strictEqual(sessionStorage.getItem('event_overlay_dismissed'), null, 'sessionStorage flag should be cleared');
-console.log('✅ Calling start() successfully undismissed and resumed');
+{
+    const live = controlsEl.querySelector('[aria-live="polite"]');
+    assert(live && live.parentNode === controlsEl, 'aria-live="polite" region must remain connected after undismiss/resume');
+}
+console.log('✅ Calling start() successfully undismissed and resumed with aria-live still connected');
 
 // Test 4: Dismiss again and simulate fresh page load with stored sessionStorage
 console.log('Step 5: Simulating page refresh while dismissed');
@@ -196,6 +212,10 @@ freshLauncher.click();
 assert.strictEqual(freshEngine.isDismissed(), false, 'Fresh engine should now be un-dismissed');
 assert.strictEqual(freshEngine.isPaused(), false, 'Fresh engine should now be running');
 assert.strictEqual(sessionStorage.getItem('event_overlay_dismissed'), null, 'sessionStorage flag cleared after clicking launcher');
+{
+    const live = newControlsEl.querySelector('[aria-live="polite"]');
+    assert(live && live.parentNode === newControlsEl, 'aria-live="polite" region must remain connected after launcher click');
+}
 
 freshEngine.stop();
 console.log('\n🎉 ALL DISMISS & RESTART LIFECYCLE TESTS PASSED PERFECTLY!\n');

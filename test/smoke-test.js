@@ -34,9 +34,15 @@ const jsFilesToCheck = [
     'dist/events/holi.umd.js',
     'dist/events/diwali.js',
     'dist/events/diwali.umd.js',
+    'dist/events/christmas.js',
+    'dist/events/christmas.umd.js',
     'packages/core/dist/index.js',
     'packages/core/dist/index.cjs',
     'packages/core/dist/index.umd.js',
+    'packages/christmas/dist/index.js',
+    'packages/christmas/dist/index.cjs',
+    'packages/christmas/dist/index.umd.js',
+    'packages/christmas/dist/react.js',
     'packages/diwali/dist/index.js',
     'packages/diwali/dist/index.cjs',
     'packages/diwali/dist/index.umd.js',
@@ -82,11 +88,12 @@ function checkNoRawTemplates(dir) {
             const hasRawUtil = content.includes('${utilsClean}');
             const hasRawEngine = content.includes('${engineClean}');
             const hasRawDiwali = content.includes('${diwaliClean}');
-            const hasRawUmdCore = content.includes('${umdDiwaliCore}');
+            const hasRawChristmas = content.includes('${christmasClean}');
+            const hasRawUmdCore = content.includes('${umdDiwaliCore}') || content.includes('${umdChristmasCore}');
             const hasRawHoli = content.includes('${holiClean}');
             const hasRawIndep = content.includes('${indepClean}');
 
-            const hasIssue = hasRawUtil || hasRawEngine || hasRawDiwali || hasRawUmdCore || hasRawHoli || hasRawIndep;
+            const hasIssue = hasRawUtil || hasRawEngine || hasRawDiwali || hasRawChristmas || hasRawUmdCore || hasRawHoli || hasRawIndep;
             assert(!hasIssue, `No raw template expressions in ${path.relative(ROOT_DIR, full)}`);
         }
     }
@@ -112,6 +119,23 @@ async function testImports() {
         assert(Boolean(core.IndependenceDayEvent), 'Core exports IndependenceDayEvent');
         assert(Boolean(core.HoliEvent), 'Core exports HoliEvent');
         assert(Boolean(core.DiwaliEvent), 'Core exports DiwaliEvent');
+        assert(Boolean(core.ChristmasEvent), 'Core exports ChristmasEvent');
+        assert(Array.isArray(core.CHRISTMAS_COLORS), 'Core exports CHRISTMAS_COLORS');
+
+        // Test Christmas Dedicated Package
+        const christmasUrl = pathToFileURL(path.join(ROOT_DIR, 'packages/christmas/dist/index.js')).href;
+        const christmas = await import(christmasUrl);
+        assert(typeof christmas.start === 'function', '@event-overlay/christmas exports start()');
+        assert(typeof christmas.stop === 'function', '@event-overlay/christmas exports stop()');
+        assert(typeof christmas.dismiss === 'function', '@event-overlay/christmas exports dismiss()');
+        assert(typeof christmas.undismiss === 'function', '@event-overlay/christmas exports undismiss()');
+        assert(Boolean(christmas.ChristmasEvent), '@event-overlay/christmas exports ChristmasEvent');
+        assert(Array.isArray(christmas.CHRISTMAS_COLORS), '@event-overlay/christmas exports CHRISTMAS_COLORS');
+
+        // Test Christmas React Component
+        const christmasReactUrl = pathToFileURL(path.join(ROOT_DIR, 'packages/christmas/dist/react.js')).href;
+        const christmasReact = await import(christmasReactUrl);
+        assert(typeof christmasReact.ChristmasOverlay === 'function', '@event-overlay/christmas/react exports ChristmasOverlay component');
 
         // Test Diwali Dedicated Package
         const diwaliUrl = pathToFileURL(path.join(ROOT_DIR, 'packages/diwali/dist/index.js')).href;
@@ -181,11 +205,13 @@ await testImports();
 // 4. Verify Bundle Sizes
 console.log('\n--- Step 4: Standalone Package Bundle Sizes ---');
 const diwaliSize = fs.statSync(path.join(ROOT_DIR, 'packages/diwali/dist/index.js')).size;
+const christmasSize = fs.statSync(path.join(ROOT_DIR, 'packages/christmas/dist/index.js')).size;
 const holiSize = fs.statSync(path.join(ROOT_DIR, 'packages/holi/dist/index.js')).size;
 const indepSize = fs.statSync(path.join(ROOT_DIR, 'packages/independence-day/dist/index.js')).size;
 const coreSize = fs.statSync(path.join(ROOT_DIR, 'packages/core/dist/index.js')).size;
 
 assert(diwaliSize > 30000, `@event-overlay/diwali bundle is complete (>30KB, actual: ${diwaliSize} B)`);
+assert(christmasSize > 30000, `@event-overlay/christmas bundle is complete (>30KB, actual: ${christmasSize} B)`);
 assert(holiSize > 30000, `@event-overlay/holi bundle is complete (>30KB, actual: ${holiSize} B)`);
 assert(indepSize > 30000, `@event-overlay/independence-day bundle is complete (>30KB, actual: ${indepSize} B)`);
 assert(coreSize < 35000, `@event-overlay/core is lightweight headless engine (<35KB, actual: ${coreSize} B)`);
