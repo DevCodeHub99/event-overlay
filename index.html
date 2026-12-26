@@ -1149,6 +1149,10 @@
                     <span class="event-swatch" style="background:#f59e0b" aria-hidden="true"></span>
                     <span>Diwali</span>
                 </button>
+                <button type="button" class="event-btn" data-event="halloween" aria-pressed="false">
+                    <span class="event-swatch" style="background:#ff922b" aria-hidden="true"></span>
+                    <span>Halloween</span>
+                </button>
                 <button type="button" class="event-btn" data-event="christmas" aria-pressed="false">
                     <span class="event-swatch" style="background:#38bdf8" aria-hidden="true"></span>
                     <span>Christmas</span>
@@ -1399,6 +1403,20 @@
                     ['opacity', 'number', '0.95', 'Overall canvas opacity from 0.0 to 1.0'],
                     ['duration', 'number', '0', 'Auto-stop timer in ms (0 runs continuously)']
                 ]
+            },
+            'halloween': {
+                id: 'halloween', name: 'Halloween', pkg: '@event-overlay/halloween',
+                component: 'HalloweenOverlay', subtitle: 'Flying bats and pumpkin lanterns.',
+                defaults: { enableBats: true, enablePumpkins: true, opacity: 0.95 },
+                presets: [
+                    { name: 'Twilight', cfg: { enableBats: true, enablePumpkins: true, opacity: 0.95 } },
+                    { name: 'Still night', cfg: { enableBats: false, enablePumpkins: true, opacity: 0.8 } }
+                ],
+                controls: [
+                    { key: 'enableBats', type: 'toggle', group: 'effects', label: 'Bats' },
+                    { key: 'enablePumpkins', type: 'toggle', group: 'effects', label: 'Pumpkins' }
+                ],
+                docs: [['enableBats', 'boolean', 'true', 'Show bats'], ['enablePumpkins', 'boolean', 'true', 'Show pumpkins']]
             },
             'christmas': {
                 id: 'christmas',

@@ -278,6 +278,7 @@ class EventOverlayEngine {
     }
 
     _getEventIcon() {
+        if (this.eventId === 'halloween') return '🎃';
         if (this.eventId === 'christmas') return '🎄';
         if (this.eventId === 'diwali') return '🪔';
         if (this.eventId === 'holi') return '🎨';
@@ -945,7 +946,7 @@ class EventOverlayEngine {
 }
 
 
-// ─── CHRISTMAS EVENT ───
+// ─── christmas EVENT ───
 /**
  * 🎄 Christmas at Dusk Event Module for Event Overlay
  * Features:

@@ -263,6 +263,7 @@ class EventOverlayEngine {
     }
 
     _getEventIcon() {
+        if (this.eventId === 'halloween') return '🎃';
         if (this.eventId === 'christmas') return '🎄';
         if (this.eventId === 'diwali') return '🪔';
         if (this.eventId === 'holi') return '🎨';

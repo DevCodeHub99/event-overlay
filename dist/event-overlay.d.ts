@@ -145,6 +145,7 @@ export declare function getRegisteredEventIds(): string[];
 export declare const IndependenceDayEvent: EventModule;
 export declare const HoliEvent: EventModule;
 export declare const DiwaliEvent: EventModule;
+export declare const HalloweenEvent: EventModule;
 export declare const ChristmasEvent: EventModule;
 export declare const CHRISTMAS_COLORS: ColorRGB[];
 
@@ -221,6 +222,7 @@ declare const EventOverlay: {
     IndependenceDayEvent: EventModule;
     HoliEvent: EventModule;
     DiwaliEvent: EventModule;
+    HalloweenEvent: EventModule;
     ChristmasEvent: EventModule;
     CHRISTMAS_COLORS: ColorRGB[];
     EventOverlayEngine: typeof EventOverlayEngine;

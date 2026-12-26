@@ -57,7 +57,16 @@
         "./umd/independence-day": "./dist/events/independence-day.umd.js",
         "./umd/holi": "./dist/events/holi.umd.js",
         "./umd/diwali": "./dist/events/diwali.umd.js",
-        "./umd/christmas": "./dist/events/christmas.umd.js"
+        "./umd/christmas": "./dist/events/christmas.umd.js",
+        "./halloween": {
+            "types": "./dist/events/halloween.d.ts",
+            "import": "./dist/events/halloween.js"
+        },
+        "./react/halloween": {
+            "types": "./dist/events/halloween-react.d.ts",
+            "import": "./src/react/halloween.jsx"
+        },
+        "./umd/halloween": "./dist/events/halloween.umd.js"
     },
     "sideEffects": false,
     "files": [
@@ -74,7 +83,7 @@
     "scripts": {
         "build": "node build.js",
         "typecheck": "tsc --noEmit",
-        "test": "node test/smoke-test.js && node test/dismiss-lifecycle-test.js && node test/christmas-test.js",
+        "test": "node test/smoke-test.js && node test/dismiss-lifecycle-test.js && node test/christmas-test.js && node test/halloween-test.js && node test/dismiss-lifecycle-test.js halloween",
         "dev": "npx -y http-server . -p 3000 -o /index.html",
         "publish:independence-day": "npm publish ./packages/independence-day --access public",
         "publish:holi": "npm publish ./packages/holi --access public",

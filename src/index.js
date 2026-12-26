@@ -15,6 +15,7 @@ import {
 import { IndependenceDayEvent } from './events/independence-day.js';
 import { HoliEvent } from './events/holi.js';
 import { DiwaliEvent } from './events/diwali.js';
+import { HalloweenEvent } from './events/halloween.js';
 import { ChristmasEvent, CHRISTMAS_COLORS } from './events/christmas.js';
 
 // Auto-register built-in event modules
@@ -22,6 +23,7 @@ registerEvent(IndependenceDayEvent);
 registerEvent(HoliEvent);
 registerEvent(DiwaliEvent);
 registerEvent(ChristmasEvent);
+registerEvent(HalloweenEvent);
 
 // Singleton active instance pointer
 let _activeInstance = null;
@@ -148,6 +150,7 @@ export {
     IndependenceDayEvent,
     HoliEvent,
     DiwaliEvent,
+    HalloweenEvent,
     ChristmasEvent,
     CHRISTMAS_COLORS
 };
@@ -171,6 +174,7 @@ const EventOverlay = {
     IndependenceDayEvent,
     HoliEvent,
     DiwaliEvent,
+    HalloweenEvent,
     ChristmasEvent,
     CHRISTMAS_COLORS,
     EventOverlayEngine
