@@ -5,6 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>event-overlay — Lightweight Celebration Overlays</title>
     <meta name="description" content="Zero-dependency HTML5 Canvas celebration overlays for React, Next.js, and vanilla JavaScript. 20 seasonal themes including Independence Day, Holi, Diwali, Christmas, and Halloween.">
+    <link rel="canonical" href="https://devcodehub99.github.io/event-overlay/">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎆</text></svg>">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Event Overlay — Lightweight Celebration Overlays">
+    <meta property="og:description" content="Zero-dependency Canvas 2D celebration overlays for React, Next.js, and vanilla JS with 20 seasonal themes.">
+    <meta property="og:url" content="https://devcodehub99.github.io/event-overlay/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Event Overlay — Lightweight Celebration Overlays">
+    <meta name="twitter:description" content="Zero-dependency Canvas 2D celebration overlays for React, Next.js, and vanilla JS with 20 seasonal themes.">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Event Overlay",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web",
+      "url": "https://devcodehub99.github.io/event-overlay/",
+      "codeRepository": "https://github.com/DevCodeHub99/event-overlay",
+      "license": "https://opensource.org/licenses/MIT",
+      "description": "Zero-dependency HTML5 Canvas celebration overlays for React, Next.js, and vanilla JavaScript across 20 seasonal themes."
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1977,7 +1999,12 @@
                             const bounds = document.createElement('div');
                             bounds.className = 'slider-bounds';
                             bounds.setAttribute('aria-hidden', 'true');
-                            bounds.innerHTML = `<span>${ctrl.minLabel}</span><span>${ctrl.maxLabel}</span>`;
+                            const minSpan = document.createElement('span');
+                            minSpan.textContent = ctrl.minLabel;
+                            const maxSpan = document.createElement('span');
+                            maxSpan.textContent = ctrl.maxLabel;
+                            bounds.appendChild(minSpan);
+                            bounds.appendChild(maxSpan);
                             row.appendChild(bounds);
                         }
 
@@ -1990,15 +2017,21 @@
             }
 
             // Docs table
-            els.docsTableBody.innerHTML = '';
+            els.docsTableBody.textContent = '';
             for (const [prop, type, fallback, desc] of def.docs) {
                 const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="doc-prop">${prop}</td>
-                    <td class="doc-type">${type}</td>
-                    <td class="doc-default">${fallback}</td>
-                    <td class="doc-desc">${desc}</td>
-                `;
+                const cells = [
+                    ['doc-prop', prop],
+                    ['doc-type', type],
+                    ['doc-default', fallback],
+                    ['doc-desc', desc]
+                ];
+                for (const [cls, text] of cells) {
+                    const td = document.createElement('td');
+                    td.className = cls;
+                    td.textContent = text;
+                    tr.appendChild(td);
+                }
                 els.docsTableBody.appendChild(tr);
             }
 

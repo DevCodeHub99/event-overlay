@@ -221,4 +221,21 @@ assert.strictEqual(sessionStorage.getItem('event_overlay_dismissed'), null, 'ses
 }
 
 freshEngine.stop();
+
+// Test 6: Invalid CSS selector in container option gracefully falls back to document.body
+{
+    const badSelectorDoc = {
+        ...global.document,
+        querySelector: () => { throw new SyntaxError('Invalid selector'); }
+    };
+    const origDoc = global.document;
+    global.document = badSelectorDoc;
+    try {
+        const safeEngine = new EventOverlayEngine({ event: event.id, container: '[invalid', showControls: false, persistPreference: false });
+        assert.strictEqual(safeEngine._getContainer(), mockBody, 'Invalid container selector must fall back to document.body without throwing');
+    } finally {
+        global.document = origDoc;
+    }
+}
+
 console.log('\n🎉 ALL DISMISS & RESTART LIFECYCLE TESTS PASSED PERFECTLY!\n');

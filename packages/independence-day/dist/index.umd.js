@@ -208,7 +208,11 @@ class EventOverlayEngine {
 
     _getContainer() {
         if (this.containerSelector && typeof document !== 'undefined') {
-            return document.querySelector(this.containerSelector) || document.body;
+            try {
+                return document.querySelector(this.containerSelector) || document.body;
+            } catch {
+                return document.body;
+            }
         }
         return typeof document !== 'undefined' ? document.body : null;
     }
@@ -483,6 +487,13 @@ class EventOverlayEngine {
             closeBtn.addEventListener('mouseleave', () => {
                 closeBtn.style.color = '#94A3B8';
                 closeBtn.style.background = 'rgba(255,255,255,0.08)';
+            });
+            closeBtn.addEventListener('focus', () => {
+                closeBtn.style.outline = '2px solid #38bdf8';
+                closeBtn.style.outlineOffset = '2px';
+            });
+            closeBtn.addEventListener('blur', () => {
+                closeBtn.style.outline = 'none';
             });
             closeBtn.addEventListener('click', (e) => {
                 e.stopPropagation();

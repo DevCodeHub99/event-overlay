@@ -113,4 +113,16 @@ test.describe('Event Overlay Demo E2E', () => {
         expect(errors).toEqual([]);
         await context.close();
     });
+
+    test('ignores invalid/XSS event deep-link safely and sets canonical SEO metadata', async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err.message));
+
+        await page.goto('/index.html?event=%3Cimg%20src=x%20onerror=alert(1)%3E');
+        await expect(page.locator('.event-btn[aria-pressed="true"]')).toHaveCount(0);
+        await expect(page.locator('canvas')).toHaveCount(0);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://devcodehub99.github.io/event-overlay/');
+        await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+        expect(errors).toEqual([]);
+    });
 });
