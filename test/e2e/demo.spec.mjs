@@ -10,6 +10,24 @@ test.describe('Event Overlay Demo E2E', () => {
 
         await expect(page.locator('.event-btn[aria-pressed="true"]')).toHaveCount(0);
         await expect(page.locator('canvas')).toHaveCount(0);
+
+        const layout = await page.evaluate(() => {
+            const buttons = [...document.querySelectorAll('.event-btn')];
+            const clipped = buttons
+                .filter((btn) => {
+                    const r = btn.getBoundingClientRect();
+                    return r.left < -1 || r.right > window.innerWidth + 1;
+                })
+                .map((btn) => btn.getAttribute('data-event'));
+            return {
+                count: buttons.length,
+                clipped,
+                overflow: document.documentElement.scrollWidth > window.innerWidth + 1
+            };
+        });
+        expect(layout.count).toBe(20);
+        expect(layout.overflow).toBe(false);
+        expect(layout.clipped).toEqual([]);
         expect(errors).toEqual([]);
     });
 
