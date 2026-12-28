@@ -5,11 +5,20 @@ All notable changes to this project are documented here. Format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- 16 new opt-in festival overlays for Issue #15 (`halloween`, `new-years-eve`, `lunar-new-year`, `eid-al-fitr`, `valentines-day`, `easter`, `carnival`, `makar-sankranti`, `navratri`, `durga-puja`, `dussehra`, `ganesh-chaturthi`, `krishna-janmashtami`, `onam`, `lohri`, `pongal`) with standalone packages, React wrappers, types, docs, and demo integration.
+- Focused Playwright Chromium E2E suite (`test/e2e/demo.spec.mjs`) covering all 20 overlays, desktop/mobile viewports, keyboard navigation, and reduced motion.
+- Boundary, impossible-input, and deterministic seeded property test suite (`test/boundary-and-property-test.js`) across all 20 events.
 - Dynamic workspace package validation script (`scripts/validate-packages.mjs`) with isolated tarball consumer testing (`--consumer`).
 - Bundle size budget guard (`scripts/check-bundle-size.mjs`) with GitHub Step Summary reporting.
 - Static secret pattern scanner (`scripts/check-secrets.mjs`).
 - PR demo preview artifact workflow (`.github/workflows/pr-preview.yml`) with zero secret exposure.
 - Repository governance files: `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/CODEOWNERS`, PR and issue templates, and `docs/`.
+
+### Fixed
+- Guarded all 16 new overlays against `NaN`/negative/`Infinity` `delta` and non-positive viewports.
+- Added SSR `document`/`window` and `getContext('2d')` null guards in `independence-day.js` and `holi.js`.
+- Fixed `SIGPIPE` false failure in Pages post-deployment smoke test (`.github/workflows/static.yml`) and `DEP0190` deprecation warning in `scripts/validate-packages.mjs`.
+- Prevented prerelease tags from publishing under `dist-tag: latest` in `.github/workflows/publish.yml`.
 
 ### Changed
 - Pinned all GitHub Actions across workflows to immutable commit SHAs.
