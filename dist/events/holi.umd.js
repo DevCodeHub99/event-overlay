@@ -278,6 +278,22 @@ class EventOverlayEngine {
     }
 
     _getEventIcon() {
+        if (this.eventId === 'halloween') return '🎃';
+        if (this.eventId === 'new-years-eve') return '🕛';
+        if (this.eventId === 'lunar-new-year') return '🏮';
+        if (this.eventId === 'eid-al-fitr') return '🌙';
+        if (this.eventId === 'valentines-day') return '❤️';
+        if (this.eventId === 'easter') return '🥚';
+        if (this.eventId === 'carnival') return '🎭';
+        if (this.eventId === 'makar-sankranti') return '🪁';
+        if (this.eventId === 'navratri') return '🪘';
+        if (this.eventId === 'durga-puja') return '🌺';
+        if (this.eventId === 'dussehra') return '🏹';
+        if (this.eventId === 'ganesh-chaturthi') return '🌼';
+        if (this.eventId === 'krishna-janmashtami') return '🦚';
+        if (this.eventId === 'onam') return '🌸';
+        if (this.eventId === 'lohri') return '🔥';
+        if (this.eventId === 'pongal') return '🍯';
         if (this.eventId === 'christmas') return '🎄';
         if (this.eventId === 'diwali') return '🪔';
         if (this.eventId === 'holi') return '🎨';
@@ -1306,8 +1322,9 @@ const HoliEvent = {
     name: 'Holi Festival Overlay',
 
     init(ctx, width, height, options = {}) {
-        const w = width || (typeof window !== 'undefined' ? window.innerWidth : 800);
-        const h = height || (typeof window !== 'undefined' ? window.innerHeight : 600);
+        options = options && typeof options === 'object' ? options : {};
+        const w = (Number.isFinite(width) && width > 0) ? width : (typeof window !== 'undefined' ? window.innerWidth : 800);
+        const h = (Number.isFinite(height) && height > 0) ? height : (typeof window !== 'undefined' ? window.innerHeight : 600);
 
         this.colors = options.colors || HOLI_COLORS;
         this.maxBalloons = options.maxBalloons ?? 15;
@@ -1332,8 +1349,8 @@ const HoliEvent = {
     },
 
     resize(width, height) {
-        const w = width || window.innerWidth;
-        const h = height || window.innerHeight;
+        const w = (Number.isFinite(width) && width > 0) ? width : (typeof window !== 'undefined' ? window.innerWidth : 800);
+        const h = (Number.isFinite(height) && height > 0) ? height : (typeof window !== 'undefined' ? window.innerHeight : 600);
         const colors = this.colors || HOLI_COLORS;
         this.ambientCorners = [
             new AmbientCorner(0, 0, w, h, colors),
@@ -1350,6 +1367,7 @@ const HoliEvent = {
     },
 
     update(time, delta, width, height) {
+        if (!Number.isFinite(time) || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
         // Spawn balloons
         if (time - this.lastDropTime > this.nextDropDelay) {
             if (this.balloons.length < this.maxBalloons) {
@@ -1406,6 +1424,8 @@ const HoliEvent = {
     },
 
     draw(ctx, width, height, time) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        time = Number.isFinite(time) ? time : 0;
         // Ambient Corners
         if (this.showAmbient) {
             for (let c = 0; c < this.ambientCorners.length; c++) {

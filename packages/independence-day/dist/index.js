@@ -263,6 +263,22 @@ class EventOverlayEngine {
     }
 
     _getEventIcon() {
+        if (this.eventId === 'halloween') return '🎃';
+        if (this.eventId === 'new-years-eve') return '🕛';
+        if (this.eventId === 'lunar-new-year') return '🏮';
+        if (this.eventId === 'eid-al-fitr') return '🌙';
+        if (this.eventId === 'valentines-day') return '❤️';
+        if (this.eventId === 'easter') return '🥚';
+        if (this.eventId === 'carnival') return '🎭';
+        if (this.eventId === 'makar-sankranti') return '🪁';
+        if (this.eventId === 'navratri') return '🪘';
+        if (this.eventId === 'durga-puja') return '🌺';
+        if (this.eventId === 'dussehra') return '🏹';
+        if (this.eventId === 'ganesh-chaturthi') return '🌼';
+        if (this.eventId === 'krishna-janmashtami') return '🦚';
+        if (this.eventId === 'onam') return '🌸';
+        if (this.eventId === 'lohri') return '🔥';
+        if (this.eventId === 'pongal') return '🍯';
         if (this.eventId === 'christmas') return '🎄';
         if (this.eventId === 'diwali') return '🪔';
         if (this.eventId === 'holi') return '🎨';
@@ -964,12 +980,14 @@ let _chakraSpriteCanvas = null;
 
 function getAshokaChakraSprite() {
     if (_chakraSpriteCanvas) return _chakraSpriteCanvas;
+    if (typeof document === 'undefined') return null;
 
     const size = 128; // High-res cache
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
 
     const center = size / 2;
     const radius = size * 0.44;
@@ -1192,13 +1210,15 @@ class WavingFlag {
         const chakraWave = Math.sin(chakraCenterX * this.waveFreq - waveTime) * this.waveAmp * 0.5;
         const chakraY = stripeH * 1.5 - chakraDiameter / 2 + chakraWave;
 
-        ctx.drawImage(
-            chakraSprite,
-            chakraCenterX - chakraDiameter / 2,
-            chakraY,
-            chakraDiameter,
-            chakraDiameter
-        );
+        if (chakraSprite) {
+            ctx.drawImage(
+                chakraSprite,
+                chakraCenterX - chakraDiameter / 2,
+                chakraY,
+                chakraDiameter,
+                chakraDiameter
+            );
+        }
 
         // Subtle fabric ripple shadow
         const shadowGrad = ctx.createLinearGradient(0, 0, w, 0);
@@ -1630,6 +1650,11 @@ const IndependenceDayEvent = {
     name: 'Independence Day Overlay',
 
     init(ctx, width, height, options = {}) {
+        options = options && typeof options === 'object' ? options : {};
+        const w = Number.isFinite(width) && width > 0 ? width : 800;
+        const h = Number.isFinite(height) && height > 0 ? height : 600;
+        width = w;
+        height = h;
         this.maxFlags = options.maxFlags ?? 3;
         this.maxKites = options.maxKites ?? 6;
         this.maxJets = options.maxJets ?? 2;
@@ -1682,6 +1707,7 @@ const IndependenceDayEvent = {
     },
 
     update(time, delta, width, height) {
+        if (!Number.isFinite(time) || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
         // Flags
         if (this.flags.length < this.maxFlags) {
             this.flags.push(new WavingFlag(width, height));
@@ -1733,6 +1759,8 @@ const IndependenceDayEvent = {
     },
 
     draw(ctx, width, height, time) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        time = Number.isFinite(time) ? time : 0;
         // 1. Ambient Glow
         if (this.showGlow) {
             this.ambient.draw(ctx, width, height, time);

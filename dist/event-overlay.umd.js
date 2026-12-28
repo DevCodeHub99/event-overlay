@@ -278,6 +278,22 @@ class EventOverlayEngine {
     }
 
     _getEventIcon() {
+        if (this.eventId === 'halloween') return '🎃';
+        if (this.eventId === 'new-years-eve') return '🕛';
+        if (this.eventId === 'lunar-new-year') return '🏮';
+        if (this.eventId === 'eid-al-fitr') return '🌙';
+        if (this.eventId === 'valentines-day') return '❤️';
+        if (this.eventId === 'easter') return '🥚';
+        if (this.eventId === 'carnival') return '🎭';
+        if (this.eventId === 'makar-sankranti') return '🪁';
+        if (this.eventId === 'navratri') return '🪘';
+        if (this.eventId === 'durga-puja') return '🌺';
+        if (this.eventId === 'dussehra') return '🏹';
+        if (this.eventId === 'ganesh-chaturthi') return '🌼';
+        if (this.eventId === 'krishna-janmashtami') return '🦚';
+        if (this.eventId === 'onam') return '🌸';
+        if (this.eventId === 'lohri') return '🔥';
+        if (this.eventId === 'pongal') return '🍯';
         if (this.eventId === 'christmas') return '🎄';
         if (this.eventId === 'diwali') return '🪔';
         if (this.eventId === 'holi') return '🎨';
@@ -1306,8 +1322,9 @@ const HoliEvent = {
     name: 'Holi Festival Overlay',
 
     init(ctx, width, height, options = {}) {
-        const w = width || (typeof window !== 'undefined' ? window.innerWidth : 800);
-        const h = height || (typeof window !== 'undefined' ? window.innerHeight : 600);
+        options = options && typeof options === 'object' ? options : {};
+        const w = (Number.isFinite(width) && width > 0) ? width : (typeof window !== 'undefined' ? window.innerWidth : 800);
+        const h = (Number.isFinite(height) && height > 0) ? height : (typeof window !== 'undefined' ? window.innerHeight : 600);
 
         this.colors = options.colors || HOLI_COLORS;
         this.maxBalloons = options.maxBalloons ?? 15;
@@ -1332,8 +1349,8 @@ const HoliEvent = {
     },
 
     resize(width, height) {
-        const w = width || window.innerWidth;
-        const h = height || window.innerHeight;
+        const w = (Number.isFinite(width) && width > 0) ? width : (typeof window !== 'undefined' ? window.innerWidth : 800);
+        const h = (Number.isFinite(height) && height > 0) ? height : (typeof window !== 'undefined' ? window.innerHeight : 600);
         const colors = this.colors || HOLI_COLORS;
         this.ambientCorners = [
             new AmbientCorner(0, 0, w, h, colors),
@@ -1350,6 +1367,7 @@ const HoliEvent = {
     },
 
     update(time, delta, width, height) {
+        if (!Number.isFinite(time) || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
         // Spawn balloons
         if (time - this.lastDropTime > this.nextDropDelay) {
             if (this.balloons.length < this.maxBalloons) {
@@ -1406,6 +1424,8 @@ const HoliEvent = {
     },
 
     draw(ctx, width, height, time) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        time = Number.isFinite(time) ? time : 0;
         // Ambient Corners
         if (this.showAmbient) {
             for (let c = 0; c < this.ambientCorners.length; c++) {
@@ -1474,12 +1494,14 @@ let _chakraSpriteCanvas = null;
 
 function getAshokaChakraSprite() {
     if (_chakraSpriteCanvas) return _chakraSpriteCanvas;
+    if (typeof document === 'undefined') return null;
 
     const size = 128; // High-res cache
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
 
     const center = size / 2;
     const radius = size * 0.44;
@@ -1702,13 +1724,15 @@ class WavingFlag {
         const chakraWave = Math.sin(chakraCenterX * this.waveFreq - waveTime) * this.waveAmp * 0.5;
         const chakraY = stripeH * 1.5 - chakraDiameter / 2 + chakraWave;
 
-        ctx.drawImage(
-            chakraSprite,
-            chakraCenterX - chakraDiameter / 2,
-            chakraY,
-            chakraDiameter,
-            chakraDiameter
-        );
+        if (chakraSprite) {
+            ctx.drawImage(
+                chakraSprite,
+                chakraCenterX - chakraDiameter / 2,
+                chakraY,
+                chakraDiameter,
+                chakraDiameter
+            );
+        }
 
         // Subtle fabric ripple shadow
         const shadowGrad = ctx.createLinearGradient(0, 0, w, 0);
@@ -2140,6 +2164,11 @@ const IndependenceDayEvent = {
     name: 'Independence Day Overlay',
 
     init(ctx, width, height, options = {}) {
+        options = options && typeof options === 'object' ? options : {};
+        const w = Number.isFinite(width) && width > 0 ? width : 800;
+        const h = Number.isFinite(height) && height > 0 ? height : 600;
+        width = w;
+        height = h;
         this.maxFlags = options.maxFlags ?? 3;
         this.maxKites = options.maxKites ?? 6;
         this.maxJets = options.maxJets ?? 2;
@@ -2192,6 +2221,7 @@ const IndependenceDayEvent = {
     },
 
     update(time, delta, width, height) {
+        if (!Number.isFinite(time) || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
         // Flags
         if (this.flags.length < this.maxFlags) {
             this.flags.push(new WavingFlag(width, height));
@@ -2243,6 +2273,8 @@ const IndependenceDayEvent = {
     },
 
     draw(ctx, width, height, time) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        time = Number.isFinite(time) ? time : 0;
         // 1. Ambient Glow
         if (this.showGlow) {
             this.ambient.draw(ctx, width, height, time);
@@ -3829,12 +3861,1065 @@ const ChristmasEvent = {
 
 
 
+function pumpkin(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size, size);
+    ctx.fillStyle = '#557349';
+    ctx.fillRect(-2, -22, 5, 10);
+    for (const offset of [-8, 8, 0]) {
+        ctx.fillStyle = offset ? '#d75216' : '#ff922b';
+        ctx.beginPath();
+        ctx.ellipse(offset, 0, 11, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.fillStyle = '#321632';
+    ctx.beginPath();
+    for (const eye of [-7, 7]) {
+        ctx.moveTo(eye, -9);
+        ctx.lineTo(eye + 4, -2);
+        ctx.lineTo(eye - 4, -2);
+        ctx.closePath();
+    }
+    ctx.moveTo(-11, 3);
+    ctx.quadraticCurveTo(0, 18, 11, 3);
+    ctx.lineTo(3, 6);
+    ctx.lineTo(2, 4);
+    ctx.lineTo(-2, 4);
+    ctx.lineTo(-3, 6);
+    ctx.fill();
+    ctx.restore();
+}
+
+function bat(ctx, x, y, lift) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#321545';
+    ctx.strokeStyle = '#bc91ee';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-4, -7);
+    ctx.lineTo(0, -4);
+    ctx.lineTo(4, -7);
+    ctx.lineTo(4, -2);
+    ctx.quadraticCurveTo(12, lift - 5, 21, lift);
+    ctx.quadraticCurveTo(14, 0, 14, 5);
+    ctx.quadraticCurveTo(6, 2, 0, 10);
+    ctx.quadraticCurveTo(-6, 2, -14, 5);
+    ctx.quadraticCurveTo(-14, 0, -21, lift);
+    ctx.quadraticCurveTo(-12, lift - 5, -4, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+}
+
+const HalloweenEvent = {
+    id: 'halloween',
+    name: 'Halloween',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableBats !== false) {
+            const count = width < 600 ? 3 : 7;
+            for (let i = 0; i < count; i++) {
+                const x = ((i + 0.5) / count * (width + 48) + t * (32 + i * 4)) % (width + 48) - 24;
+                const y = 26 + height * (0.05 + 0.07 * (i % 3)) + 13 * Math.sin(t + i);
+                bat(ctx, x, y, -7 + 6 * Math.sin(8 * t + i));
+            }
+        }
+        if (opts.enablePumpkins !== false) {
+            const size = width < 600 ? 1 : 1.5;
+            for (const x of [32 * size, width - 32 * size]) {
+                pumpkin(ctx, x, height - 92, size);
+                pumpkin(ctx, x < width / 2 ? x * 2 : x - 32 * size, height - 84, size * 0.65);
+            }
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawClock(ctx, x, y, r, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.78, Math.sin(a) * r * 0.78);
+        ctx.lineTo(Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.9);
+        ctx.stroke();
+    }
+    ctx.strokeStyle = '#fef3c7';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(t * 0.4 - Math.PI / 2) * r * 0.48, Math.sin(t * 0.4 - Math.PI / 2) * r * 0.48);
+    ctx.stroke();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(t * 2.2 - Math.PI / 2) * r * 0.72, Math.sin(t * 2.2 - Math.PI / 2) * r * 0.72);
+    ctx.stroke();
+    ctx.restore();
+}
+
+const NYE_COLORS = ['#fbbf24', '#f8fafc', '#38bdf8', '#f472b6', '#a78bfa'];
+
+const NewYearsEveEvent = {
+    id: 'new-years-eve',
+    name: "New Year's Eve",
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableClock !== false) {
+            const r = width < 600 ? 24 : 34;
+            drawClock(ctx, width - r - 24, r + 24, r, t);
+        }
+        if (opts.enableConfetti !== false) {
+            const count = width < 600 ? 18 : 34;
+            for (let i = 0; i < count; i++) {
+                const x = ((i * 73) % width) + Math.sin(t * 1.4 + i) * 18;
+                const y = (i * 41 + t * (48 + (i % 5) * 9)) % (height + 24) - 12;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(t * (1.2 + (i % 3) * 0.4) + i);
+                ctx.fillStyle = NYE_COLORS[i % NYE_COLORS.length];
+                ctx.fillRect(-5, -2.5, 10, 5);
+                ctx.restore();
+            }
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawLantern(ctx, x, y, s, sway) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(sway);
+    ctx.scale(s, s);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -24);
+    ctx.lineTo(0, -14);
+    ctx.stroke();
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14, 17, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeRect(-7, -17, 14, 4);
+    ctx.strokeRect(-7, 13, 14, 4);
+    ctx.beginPath();
+    ctx.moveTo(0, 17);
+    ctx.lineTo(0, 29);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function drawEnvelope(ctx, x, y, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.fillStyle = '#b91c1c';
+    ctx.strokeStyle = '#fcd34d';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(-9, -12, 18, 24);
+    ctx.strokeRect(-9, -12, 18, 24);
+    ctx.fillStyle = '#fcd34d';
+    ctx.beginPath();
+    ctx.arc(0, -2, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+const LunarNewYearEvent = {
+    id: 'lunar-new-year',
+    name: 'Lunar New Year',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableLanterns !== false) {
+            const count = width < 600 ? 3 : 5;
+            for (let i = 0; i < count; i++) {
+                const x = (i + 0.5) * (width / count);
+                drawLantern(ctx, x, 42 + (i % 2) * 14, width < 600 ? 0.85 : 1.05, Math.sin(t * 1.4 + i) * 0.12);
+            }
+        }
+        if (opts.enableEnvelopes !== false) {
+            const count = width < 600 ? 6 : 12;
+            for (let i = 0; i < count; i++) {
+                const x = ((i * 113 + 30) % width) + Math.sin(t + i) * 14;
+                const y = (i * 89 + t * (34 + (i % 4) * 6)) % (height + 40) - 20;
+                drawEnvelope(ctx, x, y, Math.sin(t * 1.6 + i) * 0.25);
+            }
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawStar(ctx, x, y, r, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const rad = i % 2 === 0 ? r : r * 0.35;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+const EidAlFitrEvent = {
+    id: 'eid-al-fitr',
+    name: 'Eid al-Fitr',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableCrescent !== false) {
+            const r = width < 600 ? 22 : 34;
+            const cx = width - r - 28;
+            const cy = r + 26;
+            ctx.save();
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(cx + r * 0.32, cy - r * 0.12, r * 0.86, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+        if (opts.enableStars !== false) {
+            const count = width < 600 ? 14 : 26;
+            for (let i = 0; i < count; i++) {
+                const x = (i * 97 + 25) % width;
+                const y = (i * 53 + 18) % (height * 0.65);
+                const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(t * (1.2 + (i % 3) * 0.5) + i));
+                drawStar(ctx, x, y, 4 + (i % 3) * 2.2, twinkle);
+            }
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawHeart(ctx, x, y, s, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, 6);
+    ctx.bezierCurveTo(0, 3, -10, -4, -10, -10);
+    ctx.bezierCurveTo(-10, -16, -2, -18, 0, -11);
+    ctx.bezierCurveTo(2, -18, 10, -16, 10, -10);
+    ctx.bezierCurveTo(10, -4, 0, 3, 0, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+const HEART_COLORS = ['#fb7185', '#f43f5e', '#f472b6', '#fda4af'];
+
+const ValentinesDayEvent = {
+    id: 'valentines-day',
+    name: "Valentine's Day",
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableHearts === false) return;
+        const count = width < 600 ? 12 : 22;
+        for (let i = 0; i < count; i++) {
+            const x = ((i * 83 + 20) % width) + Math.sin(t * 1.3 + i) * 16;
+            const y = height - ((i * 67 + t * (28 + (i % 4) * 7)) % (height + 40)) + 20;
+            const s = 0.75 + (i % 3) * 0.3;
+            drawHeart(ctx, x, y, s, HEART_COLORS[i % HEART_COLORS.length], 0.85);
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawEgg(ctx, x, y, s, base, stripe, bob) {
+    ctx.save();
+    ctx.translate(x, y + bob);
+    ctx.scale(s, s);
+    ctx.fillStyle = base;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 12, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = stripe;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-11, -2);
+    ctx.lineTo(11, -2);
+    ctx.moveTo(-9, 6);
+    ctx.lineTo(9, 6);
+    ctx.stroke();
+    ctx.restore();
+}
+
+const EGG_PALETTES = [
+    ['#fbcfe8', '#db2777'],
+    ['#bfdbfe', '#2563eb'],
+    ['#fef08a', '#ca8a04'],
+    ['#bbf7d0', '#16a34a']
+];
+
+const EasterEvent = {
+    id: 'easter',
+    name: 'Easter',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableEggs === false) return;
+        const count = width < 600 ? 4 : 6;
+        const s = width < 600 ? 0.9 : 1.15;
+        for (let i = 0; i < count; i++) {
+            const x = 36 + (i / (count - 1)) * (width - 72);
+            const [base, stripe] = EGG_PALETTES[i % EGG_PALETTES.length];
+            drawEgg(ctx, x, height - 86, s, base, stripe, Math.sin(t * 2 + i) * 4);
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawMask(ctx, x, y, s, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-22, -4);
+    ctx.quadraticCurveTo(-10, -14, 0, -4);
+    ctx.quadraticCurveTo(10, -14, 22, -4);
+    ctx.quadraticCurveTo(18, 12, 0, 8);
+    ctx.quadraticCurveTo(-18, 12, -22, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.ellipse(-9, -1, 4.5, 2.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(9, -1, 4.5, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+const STREAMER_COLORS = ['#ec4899', '#a855f7', '#facc15', '#22d3ee'];
+
+const CarnivalEvent = {
+    id: 'carnival',
+    name: 'Carnival',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableStreamers !== false) {
+            const count = width < 600 ? 6 : 10;
+            for (let i = 0; i < count; i++) {
+                const x = (i + 0.5) * (width / count);
+                ctx.save();
+                ctx.strokeStyle = STREAMER_COLORS[i % STREAMER_COLORS.length];
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let y = 0; y <= 90; y += 10) {
+                    const dx = Math.sin(t * 2.4 + i + y * 0.08) * 10;
+                    if (y === 0) ctx.moveTo(x + dx, y);
+                    else ctx.lineTo(x + dx, y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+        if (opts.enableMasks !== false) {
+            drawMask(ctx, 56, height - 92, width < 600 ? 0.85 : 1.1, '#9333ea');
+            drawMask(ctx, width - 56, height - 92, width < 600 ? 0.85 : 1.1, '#db2777');
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawKite(ctx, x, y, s, color, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(s, s);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -18);
+    ctx.lineTo(14, 0);
+    ctx.lineTo(0, 18);
+    ctx.lineTo(-14, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, -18);
+    ctx.lineTo(0, 18);
+    ctx.moveTo(-14, 0);
+    ctx.lineTo(14, 0);
+    ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, 18);
+    ctx.quadraticCurveTo(8, 28, -4, 38);
+    ctx.stroke();
+    ctx.restore();
+}
+
+const KITE_COLORS = ['#f97316', '#ef4444', '#eab308', '#06b6d4', '#a855f7'];
+
+const MakarSankrantiEvent = {
+    id: 'makar-sankranti',
+    name: 'Makar Sankranti',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableKites === false) return;
+        const count = width < 600 ? 4 : 8;
+        for (let i = 0; i < count; i++) {
+            const x = ((i + 0.5) / count) * width + Math.sin(t * 1.1 + i) * 20;
+            const y = 70 + (i % 3) * (height * 0.14) + Math.cos(t * 1.5 + i) * 14;
+            drawKite(ctx, x, y, width < 600 ? 0.8 : 1.05, KITE_COLORS[i % KITE_COLORS.length], Math.sin(t * 1.8 + i) * 0.25);
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawMandala(ctx, x, y, r, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(249, 115, 22, 0.45)' : 'rgba(236, 72, 153, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * r * 0.65, Math.sin(a) * r * 0.65, r * 0.3, r * 0.13, a, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawDandiyaPair(ctx, x, y, swing) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = '#f97316';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-18, 16);
+    ctx.lineTo(14 + swing * 6, -16);
+    ctx.stroke();
+    ctx.strokeStyle = '#ec4899';
+    ctx.beginPath();
+    ctx.moveTo(18, 16);
+    ctx.lineTo(-14 - swing * 6, -16);
+    ctx.stroke();
+    ctx.restore();
+}
+
+const NavratriEvent = {
+    id: 'navratri',
+    name: 'Navratri',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enablePatterns !== false) {
+            drawMandala(ctx, 56, 56, width < 600 ? 28 : 40, t * 0.5);
+            drawMandala(ctx, width - 56, 56, width < 600 ? 28 : 40, -t * 0.5);
+        }
+        if (opts.enableDandiya !== false) {
+            const swing = Math.sin(t * 3.2);
+            drawDandiyaPair(ctx, 56, height - 92, swing);
+            drawDandiyaPair(ctx, width - 56, height - 92, -swing);
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawDhak(ctx, x, y, s, tilt) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.scale(s, s);
+    ctx.fillStyle = '#9a3412';
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-22, -11, 44, 22, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.ellipse(-22, 0, 4, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(22, 0, 4, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+const FLOWER_COLORS = ['#ef4444', '#f97316', '#fde047', '#fda4af'];
+
+const DurgaPujaEvent = {
+    id: 'durga-puja',
+    name: 'Durga Puja',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableFlowers !== false) {
+            const count = width < 600 ? 12 : 24;
+            for (let i = 0; i < count; i++) {
+                const x = ((i * 79) % width) + Math.sin(t + i) * 18;
+                const y = (i * 53 + t * (26 + (i % 4) * 6)) % (height + 30) - 15;
+                ctx.save();
+                ctx.fillStyle = FLOWER_COLORS[i % FLOWER_COLORS.length];
+                ctx.beginPath();
+                ctx.arc(x, y, 4 + (i % 2) * 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+        if (opts.enableDhak !== false) {
+            const s = width < 600 ? 0.85 : 1.1;
+            drawDhak(ctx, 56, height - 92, s, Math.sin(t * 2.5) * 0.12);
+            drawDhak(ctx, width - 56, height - 92, s, -Math.sin(t * 2.5) * 0.12);
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawBow(ctx, x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 26, -Math.PI * 0.45, Math.PI * 0.45);
+    ctx.stroke();
+    ctx.strokeStyle = '#fef3c7';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(4, -26);
+    ctx.lineTo(4, 26);
+    ctx.stroke();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-10, 0);
+    ctx.lineTo(30, 0);
+    ctx.stroke();
+    ctx.restore();
+}
+
+const DussehraEvent = {
+    id: 'dussehra',
+    name: 'Dussehra',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableTrails !== false) {
+            const count = width < 600 ? 12 : 22;
+            for (let i = 0; i < count; i++) {
+                const progress = (t * 0.35 + i / count) % 1;
+                const x = progress * width;
+                const y = 60 + (i % 5) * 42 + Math.sin(progress * Math.PI * 2 + i) * 16;
+                ctx.save();
+                ctx.globalAlpha = 1 - Math.abs(progress - 0.5) * 1.4;
+                ctx.fillStyle = i % 2 === 0 ? '#fbbf24' : '#fde68a';
+                ctx.beginPath();
+                ctx.arc(x, y, 2.5 + (i % 2), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+        if (opts.enableBow !== false) {
+            drawBow(ctx, 48, height - 96, width < 600 ? 0.8 : 1.05);
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawModak(ctx, x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = '#fef3c7';
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -18);
+    ctx.quadraticCurveTo(16, 0, 12, 12);
+    ctx.quadraticCurveTo(0, 18, -12, 12);
+    ctx.quadraticCurveTo(-16, 0, 0, -18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+}
+
+const GaneshChaturthiEvent = {
+    id: 'ganesh-chaturthi',
+    name: 'Ganesh Chaturthi',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableMarigolds !== false) {
+            const count = width < 600 ? 12 : 24;
+            for (let i = 0; i < count; i++) {
+                const x = ((i * 89 + 15) % width) + Math.sin(t + i) * 14;
+                const y = (i * 61 + t * (28 + (i % 4) * 5)) % (height + 30) - 15;
+                ctx.save();
+                ctx.fillStyle = i % 2 === 0 ? '#f97316' : '#facc15';
+                ctx.beginPath();
+                ctx.arc(x, y, 4.5 + (i % 2) * 1.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+        if (opts.enableModaks !== false) {
+            const s = width < 600 ? 0.85 : 1.1;
+            drawModak(ctx, 48, height - 92, s);
+            drawModak(ctx, width - 48, height - 92, s);
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawFeather(ctx, x, y, s, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(s, s);
+    ctx.fillStyle = '#0d9488';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 7, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1d4ed8';
+    ctx.beginPath();
+    ctx.arc(0, -3, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(0, -3, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+const KrishnaJanmashtamiEvent = {
+    id: 'krishna-janmashtami',
+    name: 'Krishna Janmashtami',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enableFlute !== false) {
+            ctx.save();
+            ctx.translate(width / 2, 34);
+            ctx.rotate(-0.08);
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(-58, -4, 116, 8);
+            ctx.fillStyle = '#451a03';
+            for (let i = -30; i <= 30; i += 15) {
+                ctx.beginPath();
+                ctx.arc(i, 0, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+        if (opts.enableFeathers !== false) {
+            const count = width < 600 ? 6 : 12;
+            for (let i = 0; i < count; i++) {
+                const x = ((i * 101 + 24) % width) + Math.sin(t * 1.2 + i) * 18;
+                const y = (i * 71 + t * (22 + (i % 3) * 6)) % (height + 36) - 18;
+                drawFeather(ctx, x, y, width < 600 ? 0.8 : 1.0, Math.sin(t + i) * 0.4);
+            }
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+const POOKALAM_COLORS = ['#f97316', '#facc15', '#ec4899', '#22c55e', '#fef3c7'];
+
+function drawPookalam(ctx, x, y, r, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    for (let ring = 0; ring < 3; ring++) {
+        const rr = r * (1 - ring * 0.28);
+        const petals = 12 - ring * 2;
+        ctx.fillStyle = POOKALAM_COLORS[ring % POOKALAM_COLORS.length];
+        for (let i = 0; i < petals; i++) {
+            const a = (i / petals) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * rr * 0.65, Math.sin(a) * rr * 0.65, rr * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+const OnamEvent = {
+    id: 'onam',
+    name: 'Onam',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        if (opts.enablePookalam === false) return;
+        const r = width < 600 ? 28 : 42;
+        drawPookalam(ctx, r + 20, height - r - 56, r, t * 0.25);
+        drawPookalam(ctx, width - r - 20, height - r - 56, r, -t * 0.25);
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+const LohriEvent = {
+    id: 'lohri',
+    name: 'Lohri',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        const cx = width / 2;
+        const baseY = height - 76;
+        if (opts.enableBonfire !== false) {
+            const flicker = Math.sin(t * 7) * 5;
+            ctx.save();
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(cx - 26, baseY, 52, 8);
+            ctx.fillStyle = '#ea580c';
+            ctx.beginPath();
+            ctx.moveTo(cx - 22, baseY);
+            ctx.quadraticCurveTo(cx - 8, baseY - 38 + flicker, cx, baseY - 46 - flicker);
+            ctx.quadraticCurveTo(cx + 8, baseY - 38 - flicker, cx + 22, baseY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.moveTo(cx - 12, baseY);
+            ctx.quadraticCurveTo(cx, baseY - 26 + flicker, cx + 12, baseY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+        if (opts.enableSparks !== false) {
+            const count = width < 600 ? 12 : 24;
+            for (let i = 0; i < count; i++) {
+                const progress = (t * 0.4 + i / count) % 1;
+                const x = cx + Math.sin(i * 2.1 + t * 2) * (18 + progress * 34);
+                const y = baseY - 20 - progress * 160;
+                ctx.save();
+                ctx.globalAlpha = 1 - progress;
+                ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#fb923c';
+                ctx.beginPath();
+                ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
+function drawSugarcane(ctx, x, y, tilt) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.fillStyle = '#65a30d';
+    ctx.fillRect(-4, -56, 8, 56);
+    ctx.fillStyle = '#365314';
+    for (let j = -44; j <= -12; j += 16) ctx.fillRect(-4, j, 8, 2);
+    ctx.restore();
+}
+
+const PongalEvent = {
+    id: 'pongal',
+    name: 'Pongal',
+    init(ctx, width, height, options = {}) {
+        this.elapsed = 0;
+        this.options = options && typeof options === 'object' ? options : {};
+    },
+    update(time, delta) {
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
+    },
+    draw(ctx, width, height) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+        const opts = this.options || {};
+        const cx = width / 2;
+        const baseY = height - 76;
+        if (opts.enableSugarcane !== false) {
+            drawSugarcane(ctx, cx - 34, baseY, -0.18);
+            drawSugarcane(ctx, cx + 34, baseY, 0.18);
+        }
+        if (opts.enablePot !== false) {
+            ctx.save();
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath();
+            ctx.ellipse(cx, baseY - 12, 22, 18, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 20, baseY - 12);
+            ctx.lineTo(cx + 20, baseY - 12);
+            ctx.stroke();
+            const foam = Math.sin(t * 2.5) * 2;
+            ctx.fillStyle = '#fffbeb';
+            ctx.beginPath();
+            ctx.arc(cx - 6, baseY - 30 + foam, 6, 0, Math.PI * 2);
+            ctx.arc(cx + 4, baseY - 32 - foam, 7, 0, Math.PI * 2);
+            ctx.arc(cx + 12, baseY - 28 + foam, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+    },
+    destroy() {
+        this.options = null;
+        this.elapsed = 0;
+    }
+};
+
 
 // Auto-register built-in events
 registerEvent(IndependenceDayEvent);
 registerEvent(HoliEvent);
 registerEvent(DiwaliEvent);
 registerEvent(ChristmasEvent);
+registerEvent(HalloweenEvent);
+registerEvent(NewYearsEveEvent);
+registerEvent(LunarNewYearEvent);
+registerEvent(EidAlFitrEvent);
+registerEvent(ValentinesDayEvent);
+registerEvent(EasterEvent);
+registerEvent(CarnivalEvent);
+registerEvent(MakarSankrantiEvent);
+registerEvent(NavratriEvent);
+registerEvent(DurgaPujaEvent);
+registerEvent(DussehraEvent);
+registerEvent(GaneshChaturthiEvent);
+registerEvent(KrishnaJanmashtamiEvent);
+registerEvent(OnamEvent);
+registerEvent(LohriEvent);
+registerEvent(PongalEvent);
 
 let _activeInstance = null;
 
@@ -3925,6 +5010,22 @@ const EventOverlay = {
     IndependenceDayEvent,
     HoliEvent,
     DiwaliEvent,
+    HalloweenEvent,
+    NewYearsEveEvent,
+    LunarNewYearEvent,
+    EidAlFitrEvent,
+    ValentinesDayEvent,
+    EasterEvent,
+    CarnivalEvent,
+    MakarSankrantiEvent,
+    NavratriEvent,
+    DurgaPujaEvent,
+    DussehraEvent,
+    GaneshChaturthiEvent,
+    KrishnaJanmashtamiEvent,
+    OnamEvent,
+    LohriEvent,
+    PongalEvent,
     ChristmasEvent,
     CHRISTMAS_COLORS,
     EventOverlayEngine

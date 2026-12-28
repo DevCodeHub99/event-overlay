@@ -278,6 +278,22 @@ class EventOverlayEngine {
     }
 
     _getEventIcon() {
+        if (this.eventId === 'halloween') return '🎃';
+        if (this.eventId === 'new-years-eve') return '🕛';
+        if (this.eventId === 'lunar-new-year') return '🏮';
+        if (this.eventId === 'eid-al-fitr') return '🌙';
+        if (this.eventId === 'valentines-day') return '❤️';
+        if (this.eventId === 'easter') return '🥚';
+        if (this.eventId === 'carnival') return '🎭';
+        if (this.eventId === 'makar-sankranti') return '🪁';
+        if (this.eventId === 'navratri') return '🪘';
+        if (this.eventId === 'durga-puja') return '🌺';
+        if (this.eventId === 'dussehra') return '🏹';
+        if (this.eventId === 'ganesh-chaturthi') return '🌼';
+        if (this.eventId === 'krishna-janmashtami') return '🦚';
+        if (this.eventId === 'onam') return '🌸';
+        if (this.eventId === 'lohri') return '🔥';
+        if (this.eventId === 'pongal') return '🍯';
         if (this.eventId === 'christmas') return '🎄';
         if (this.eventId === 'diwali') return '🪔';
         if (this.eventId === 'holi') return '🎨';

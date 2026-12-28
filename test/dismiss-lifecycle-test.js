@@ -126,15 +126,18 @@ global.performance = { now: () => Date.now() };
 
 // Import core engine
 const { EventOverlayEngine, registerEvent } = await import('../src/core/engine.js');
-const { DiwaliEvent } = await import('../src/events/diwali.js');
-registerEvent(DiwaliEvent);
+const halloween = process.argv[2] === 'halloween';
+const event = halloween ? (await import('../src/events/halloween.js')).HalloweenEvent
+    : (await import('../src/events/diwali.js')).DiwaliEvent;
+const icon = halloween ? '🎃' : '🪔';
+registerEvent(event);
 
 console.log('🧪 Starting Dismiss & Restart Lifecycle Test...');
 
 // Test 1: Start -> Pause -> Verify
-console.log('Step 1: Starting Diwali overlay');
+console.log('Step 1: Starting overlay');
 const engine = new EventOverlayEngine({
-    event: 'diwali',
+    event: event.id,
     showControls: true,
     persistPreference: true
 });
@@ -165,12 +168,12 @@ const controlsEl = document.querySelector('[role="region"]');
 assert(controlsEl, 'Controls container should exist in DOM');
 const launcherBtn = controlsEl.querySelector('button');
 assert(launcherBtn, 'Launcher button should exist');
-assert(launcherBtn.innerHTML.includes('🪔'), 'Launcher button should contain Diwali lamp icon');
+assert(launcherBtn.innerHTML.includes(icon), 'Launcher button should contain event icon');
 {
     const live = controlsEl.querySelector('[aria-live="polite"]');
     assert(live && live.parentNode === controlsEl, 'aria-live="polite" region must remain connected after dismiss()');
 }
-console.log('✅ Launcher badge [ 🪔 ] and connected aria-live region are present in DOM');
+console.log('✅ Launcher badge  and connected aria-live region are present in DOM');
 
 // Test 3: Restart engine when in dismissed state
 console.log('Step 4: Calling engine.start() while dismissed');
@@ -192,7 +195,7 @@ engine.stop();
 
 // New engine instance (like fresh page load)
 const freshEngine = new EventOverlayEngine({
-    event: 'diwali',
+    event: event.id,
     showControls: true,
     persistPreference: true
 });
@@ -202,7 +205,7 @@ assert.strictEqual(freshEngine.isDismissed(), true, 'Fresh instance should boot 
 const newControlsEl = document.querySelector('[role="region"]');
 const freshLauncher = newControlsEl.querySelector('button');
 assert(freshLauncher, 'Fresh launcher button should exist in DOM');
-assert(freshLauncher.innerHTML.includes('🪔'), 'Fresh launcher button has Diwali icon');
+assert(freshLauncher.innerHTML.includes(icon), 'Fresh launcher button has event icon');
 console.log('✅ Fresh page load rendered launcher badge without running animation loop');
 
 // Test 5: Click launcher badge to restore celebration

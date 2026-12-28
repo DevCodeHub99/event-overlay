@@ -202,3 +202,7 @@ import type { EventOverlayOptions, EventModule } from '@event-overlay/core';
 ## 📄 License
 
 MIT © [Vikas](https://github.com/DevCodeHub99)
+
+## Halloween
+
+[Usage and integration](packages/halloween/README.md) · [Demo](index.html?event=halloween)

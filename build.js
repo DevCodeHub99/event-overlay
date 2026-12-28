@@ -73,6 +73,33 @@ const engineClean = stripInternalExports(engineSource);
 const holiClean = stripInternalExports(holiSource);
 const indepClean = stripInternalExports(independenceSource);
 const diwaliClean = stripInternalExports(diwaliSource);
+const halloweenClean = stripInternalExports(fs.readFileSync(path.join(SRC_DIR, 'events', 'halloween.js'), 'utf8'));
+const EXTRA_FESTIVALS = [
+    { id: 'new-years-eve', name: "New Year's Eve", eventName: 'NewYearsEveEvent', component: 'NewYearsEveOverlay', icon: '🕛', desc: 'Clock face and confetti overlay.', opts: ['enableClock', 'enableConfetti'] },
+    { id: 'lunar-new-year', name: 'Lunar New Year', eventName: 'LunarNewYearEvent', component: 'LunarNewYearOverlay', icon: '🏮', desc: 'Glowing lanterns and red envelopes.', opts: ['enableLanterns', 'enableEnvelopes'] },
+    { id: 'eid-al-fitr', name: 'Eid al-Fitr', eventName: 'EidAlFitrEvent', component: 'EidAlFitrOverlay', icon: '🌙', desc: 'Crescent moon and twinkling stars.', opts: ['enableCrescent', 'enableStars'] },
+    { id: 'valentines-day', name: "Valentine's Day", eventName: 'ValentinesDayEvent', component: 'ValentinesDayOverlay', icon: '❤️', desc: 'Floating hearts overlay.', opts: ['enableHearts'] },
+    { id: 'easter', name: 'Easter', eventName: 'EasterEvent', component: 'EasterOverlay', icon: '🥚', desc: 'Painted eggs overlay.', opts: ['enableEggs'] },
+    { id: 'carnival', name: 'Carnival', eventName: 'CarnivalEvent', component: 'CarnivalOverlay', icon: '🎭', desc: 'Masks and streamers overlay.', opts: ['enableMasks', 'enableStreamers'] },
+    { id: 'makar-sankranti', name: 'Makar Sankranti', eventName: 'MakarSankrantiEvent', component: 'MakarSankrantiOverlay', icon: '🪁', desc: 'Colorful kites overlay.', opts: ['enableKites'] },
+    { id: 'navratri', name: 'Navratri', eventName: 'NavratriEvent', component: 'NavratriOverlay', icon: '🪘', desc: 'Dandiya sticks and mandala patterns.', opts: ['enableDandiya', 'enablePatterns'] },
+    { id: 'durga-puja', name: 'Durga Puja', eventName: 'DurgaPujaEvent', component: 'DurgaPujaOverlay', icon: '🌺', desc: 'Dhak drums and flower petals.', opts: ['enableDhak', 'enableFlowers'] },
+    { id: 'dussehra', name: 'Dussehra', eventName: 'DussehraEvent', component: 'DussehraOverlay', icon: '🏹', desc: 'Bow motif and golden trails.', opts: ['enableBow', 'enableTrails'] },
+    { id: 'ganesh-chaturthi', name: 'Ganesh Chaturthi', eventName: 'GaneshChaturthiEvent', component: 'GaneshChaturthiOverlay', icon: '🌼', desc: 'Modaks and marigold flowers.', opts: ['enableModaks', 'enableMarigolds'] },
+    { id: 'krishna-janmashtami', name: 'Krishna Janmashtami', eventName: 'KrishnaJanmashtamiEvent', component: 'KrishnaJanmashtamiOverlay', icon: '🦚', desc: 'Flute and peacock feathers.', opts: ['enableFlute', 'enableFeathers'] },
+    { id: 'onam', name: 'Onam', eventName: 'OnamEvent', component: 'OnamOverlay', icon: '🌸', desc: 'Rotating floral pookalam.', opts: ['enablePookalam'] },
+    { id: 'lohri', name: 'Lohri', eventName: 'LohriEvent', component: 'LohriOverlay', icon: '🔥', desc: 'Bonfire and rising sparks.', opts: ['enableBonfire', 'enableSparks'] },
+    { id: 'pongal', name: 'Pongal', eventName: 'PongalEvent', component: 'PongalOverlay', icon: '🍯', desc: 'Decorated pot and sugarcane.', opts: ['enablePot', 'enableSugarcane'] }
+];
+const extraSources = EXTRA_FESTIVALS.map((f) => ({
+    ...f,
+    clean: stripInternalExports(fs.readFileSync(path.join(SRC_DIR, 'events', f.id + '.js'), 'utf8'))
+}));
+const extraCleanBundle = extraSources.map((f) => f.clean).join('\n');
+const extraRegisterBundle = extraSources.map((f) => 'registerEvent(' + f.eventName + ');').join('\n');
+const extraExportNames = extraSources.map((f) => '    ' + f.eventName + ',').join('\n');
+const extraDtsExports = extraSources.map((f) => 'export declare const ' + f.eventName + ': EventModule;').join('\n');
+const extraDtsProps = extraSources.map((f) => '    ' + f.eventName + ': EventModule;').join('\n');
 const christmasClean = stripInternalExports(christmasSource);
 
 function minify(code) {
@@ -109,12 +136,16 @@ ${diwaliClean}
 
 // ─── CHRISTMAS EVENT ───
 ${christmasClean}
+${halloweenClean}
+${extraCleanBundle}
 
 // Auto-register built-in events
 registerEvent(IndependenceDayEvent);
 registerEvent(HoliEvent);
 registerEvent(DiwaliEvent);
 registerEvent(ChristmasEvent);
+registerEvent(HalloweenEvent);
+${extraRegisterBundle}
 
 let _activeInstance = null;
 
@@ -194,6 +225,8 @@ export {
     IndependenceDayEvent,
     HoliEvent,
     DiwaliEvent,
+    HalloweenEvent,
+${extraExportNames}
     ChristmasEvent,
     CHRISTMAS_COLORS,
     filterInPlace,
@@ -220,6 +253,8 @@ const EventOverlay = {
     IndependenceDayEvent,
     HoliEvent,
     DiwaliEvent,
+    HalloweenEvent,
+${extraExportNames}
     ChristmasEvent,
     CHRISTMAS_COLORS,
     EventOverlayEngine
@@ -787,7 +822,9 @@ fs.writeFileSync(path.join(DIST_DIR, 'events', 'diwali.umd.js'), umdDiwali, 'utf
 
 // Copy Types
 const typesCore = fs.readFileSync(path.join(SRC_DIR, 'core', 'types.d.ts'), 'utf-8');
-fs.writeFileSync(path.join(DIST_DIR, 'event-overlay.d.ts'), typesCore, 'utf-8');
+fs.writeFileSync(path.join(DIST_DIR, 'event-overlay.d.ts'), typesCore
+    .replace('export declare const ChristmasEvent', `export declare const HalloweenEvent: EventModule;\n${extraDtsExports}\nexport declare const ChristmasEvent`)
+    .replace('    ChristmasEvent:', `    HalloweenEvent: EventModule;\n${extraDtsProps}\n    ChristmasEvent:`), 'utf-8');
 
 const indepDts = `import type { FC } from 'react';
 import { IndependenceDayOptions, IndependenceDayOverlayProps } from '../event-overlay';
@@ -816,8 +853,9 @@ fs.writeFileSync(path.join(DIST_DIR, 'events', 'diwali.d.ts'), diwaliDts, 'utf-8
 // ─────────────────────────────────────────────
 // 3c. Build Dedicated Package: @event-overlay/christmas
 // ─────────────────────────────────────────────
-const esmChristmas = `/**
- * 🎄 @event-overlay/christmas v${CURRENT_VERSION}
+function standalone(id, name, icon, source, colors) {
+    return `/**
+ * ${icon} @event-overlay/${id} v${CURRENT_VERSION}
  * @license MIT
  */
 
@@ -827,10 +865,10 @@ ${utilsClean}
 // ─── CORE ENGINE ───
 ${engineClean}
 
-// ─── CHRISTMAS EVENT ───
-${christmasClean}
+// ─── ${id} EVENT ───
+${source}
 
-registerEvent(ChristmasEvent);
+registerEvent(${name}Event);
 
 let _activeInstance = null;
 
@@ -838,7 +876,7 @@ export function start(options = {}) {
     if (_activeInstance) {
         _activeInstance.stop();
     }
-    const opts = Object.assign({}, options, { event: 'christmas', eventOptions: options });
+    const opts = Object.assign({}, options, { event: '${id}', eventOptions: options });
     _activeInstance = new EventOverlayEngine(opts);
     _activeInstance.start();
     return _activeInstance;
@@ -897,12 +935,12 @@ export function isRunning() {
 }
 
 export {
-    ChristmasEvent,
-    CHRISTMAS_COLORS,
+    ${name}Event,
+${colors ? '    ' + colors + ',' : ''}
     EventOverlayEngine
 };
 
-const ChristmasOverlay = {
+const ${name}Overlay = {
     version: '${CURRENT_VERSION}',
     start,
     stop,
@@ -914,14 +952,16 @@ const ChristmasOverlay = {
     undismiss,
     toggle,
     isRunning,
-    ChristmasEvent,
-    CHRISTMAS_COLORS,
+    ${name}Event,
+${colors ? '    ' + colors + ',' : ''}
     EventOverlayEngine
 };
 
-export default ChristmasOverlay;
+export default ${name}Overlay;
 `;
 
+}
+const esmChristmas = standalone('christmas', 'Christmas', '🎄', christmasClean, 'CHRISTMAS_COLORS');
 fs.writeFileSync(path.join(DIST_DIR, 'events', 'christmas.js'), esmChristmas, 'utf-8');
 fs.writeFileSync(path.join(DIST_DIR, 'events', 'christmas.min.js'), minify(esmChristmas), 'utf-8');
 
@@ -2889,3 +2929,168 @@ console.log('   📦 @event-overlay/diwali            -> packages/diwali');
 console.log('   📦 @event-overlay/christmas         -> packages/christmas');
 console.log('   📦 @event-overlay/core              -> packages/core');
 console.log('   📁 Legacy Unified dist/             -> dist/');
+
+// Halloween standalone and React entry points
+const halloweenDir = path.join(PACKAGES_DIR, 'halloween');
+const halloweenDist = path.join(halloweenDir, 'dist');
+fs.mkdirSync(halloweenDist, { recursive: true });
+const esmHalloween = standalone('halloween', 'Halloween', '🎃', halloweenClean);
+const umdHalloween = `(function(root) {
+'use strict';
+${stripInternalExports(esmHalloween)}
+if (typeof module === 'object' && module.exports) module.exports = HalloweenOverlay;
+else root.HalloweenOverlay = HalloweenOverlay;
+})(globalThis);`;
+const halloweenTypes = typesCore.slice(typesCore.indexOf('export interface ColorRGB'), typesCore.indexOf('export interface IndependenceDayOptions'))
+    + typesCore.slice(typesCore.indexOf('export declare class EventOverlayEngine'), typesCore.indexOf('export declare function registerEvent'))
+    + `
+export interface HalloweenOptions extends Omit<EventOverlayOptions, 'event' | 'eventOptions'> {
+    enableBats?: boolean;
+    enablePumpkins?: boolean;
+}
+export declare const HalloweenEvent: EventModule;
+export declare function start(options?: HalloweenOptions): EventOverlayEngine;
+export declare function toggle(options?: HalloweenOptions): void;
+export declare function stop(): void;
+export declare function pause(): void;
+export declare function resume(): void;
+export declare function togglePause(): void;
+export declare function isPaused(): boolean;
+export declare function isRunning(): boolean;
+export declare function dismiss(): void;
+export declare function undismiss(): void;
+declare const HalloweenOverlay: {
+    version: string;
+    HalloweenEvent: typeof HalloweenEvent;
+    EventOverlayEngine: typeof EventOverlayEngine;
+    start: typeof start;
+    toggle: typeof toggle;
+    stop: typeof stop;
+    pause: typeof pause;
+    resume: typeof resume;
+    togglePause: typeof togglePause;
+    isPaused: typeof isPaused;
+    isRunning: typeof isRunning;
+    dismiss: typeof dismiss;
+    undismiss: typeof undismiss;
+};
+export default HalloweenOverlay;
+`;
+const halloweenReactTypes = `import type { FC } from 'react';
+import type { HalloweenOptions } from './index';
+export declare const HalloweenOverlay: FC<HalloweenOptions & { active?: boolean }>;
+export default HalloweenOverlay;
+`;
+for (const [suffix, content] of Object.entries({
+    js: esmHalloween, 'min.js': minify(esmHalloween), 'umd.js': umdHalloween, 'd.ts': halloweenTypes
+})) {
+    fs.writeFileSync(path.join(halloweenDist, 'index.' + suffix), content);
+    fs.writeFileSync(path.join(DIST_DIR, 'events', 'halloween.' + suffix), content);
+}
+fs.writeFileSync(path.join(halloweenDist, 'index.cjs'), umdHalloween);
+fs.writeFileSync(path.join(halloweenDist, 'react.js'), fs.readFileSync(path.join(SRC_DIR, 'react/halloween.jsx'), 'utf8')
+    .replace('../../dist/events/halloween.js', './index.js'));
+fs.writeFileSync(path.join(halloweenDist, 'react.d.ts'), halloweenReactTypes);
+fs.writeFileSync(path.join(DIST_DIR, 'events/halloween-react.d.ts'), halloweenReactTypes.replace('./index', './halloween'));
+fs.writeFileSync(path.join(halloweenDir, 'LICENSE'), licenseText);
+fs.writeFileSync(path.join(halloweenDir, 'package.json'), JSON.stringify({
+    ...pkgChristmasJson, name: '@event-overlay/halloween', description: 'Canvas pumpkins and bats for Halloween',
+    keywords: ['halloween', 'overlay', 'canvas', 'react'],
+    files: ['dist', 'README.md', 'LICENSE'],
+    repository: { ...pkgChristmasJson.repository, directory: 'packages/halloween' }
+}, null, 2));
+fs.writeFileSync(path.join(halloweenDir, 'README.md'), `# Halloween
+
+Flying bats and stationary pumpkins. Reduced motion keeps both still.
+Set enableBats or enablePumpkins to false to hide either effect.
+
+~~~js
+import { start, stop } from '@event-overlay/halloween';
+start({ duration: 8000 });
+// Call stop() when leaving the page.
+~~~
+
+~~~jsx
+import { HalloweenOverlay } from '@event-overlay/halloween/react';
+export default function Scene() {
+    return <HalloweenOverlay enableBats={false} />;
+}
+~~~
+
+For core, import HalloweenEvent from @event-overlay/halloween and call
+registerEvent(HalloweenEvent) before start('halloween') using @event-overlay/core.
+For a browser script, load dist/index.umd.js and call HalloweenOverlay.start().
+`);
+
+// Data-driven standalone and React entry points for remaining Issue #15 festivals
+for (const f of extraSources) {
+    const dir = path.join(PACKAGES_DIR, f.id);
+    const out = path.join(dir, 'dist');
+    fs.mkdirSync(out, { recursive: true });
+    const esm = standalone(f.id, f.eventName.replace(/Event$/, ''), f.icon, f.clean);
+    const umd = `(function(root) {
+'use strict';
+${stripInternalExports(esm)}
+if (typeof module === 'object' && module.exports) module.exports = ${f.component};
+else root.${f.component} = ${f.component};
+})(typeof self !== 'undefined' ? self : this);`;
+    const optFields = f.opts.map((o) => '    ' + o + '?: boolean;').join('\n');
+    const dts = typesCore.slice(typesCore.indexOf('export interface ColorRGB'), typesCore.indexOf('export interface EventOverlayEngine')) +
+        `export interface ${f.component}Options extends Omit<EventOverlayOptions, 'event' | 'eventOptions'> {
+${optFields}
+}
+export declare const ${f.eventName}: EventModule;
+export declare function start(options?: ${f.component}Options): EventOverlayEngine;
+export declare function stop(): void;
+export declare function pause(): void;
+export declare function resume(): void;
+export declare function togglePause(): boolean;
+export declare function isPaused(): boolean;
+export declare function isRunning(): boolean;
+export declare function dismiss(): void;
+export declare function undismiss(): void;
+export declare function isDismissed(): boolean;
+export declare function toggle(options?: ${f.component}Options): void;
+export declare const EventOverlayEngine: any;
+declare const ${f.component}: {
+    ${f.eventName}: typeof ${f.eventName};
+    start: typeof start;
+    stop: typeof stop;
+    pause: typeof pause;
+    resume: typeof resume;
+    togglePause: typeof togglePause;
+    isPaused: typeof isPaused;
+    isRunning: typeof isRunning;
+    dismiss: typeof dismiss;
+    undismiss: typeof undismiss;
+    isDismissed: typeof isDismissed;
+    toggle: typeof toggle;
+    EventOverlayEngine: any;
+};
+export default ${f.component};`;
+    const reactDts = `import type { FC } from 'react';
+import type { ${f.component}Options } from './index';
+export declare const ${f.component}: FC<${f.component}Options & { active?: boolean }>;
+export default ${f.component};`;
+    for (const [suffix, content] of Object.entries({ js: esm, 'min.js': minify(esm), 'umd.js': umd, 'd.ts': dts })) {
+        fs.writeFileSync(path.join(out, 'index.' + suffix), content);
+        fs.writeFileSync(path.join(DIST_DIR, 'events', f.id + '.' + suffix), content);
+    }
+    fs.writeFileSync(path.join(out, 'index.cjs'), umd);
+    fs.writeFileSync(path.join(out, 'react.js'), fs.readFileSync(path.join(SRC_DIR, 'react', f.id + '.jsx'), 'utf-8').replace('../../dist/events/' + f.id + '.js', './index.js'));
+    fs.writeFileSync(path.join(out, 'react.d.ts'), reactDts);
+    fs.writeFileSync(path.join(DIST_DIR, 'events', f.id + '-react.d.ts'), reactDts.replace('./index', './' + f.id));
+    fs.writeFileSync(path.join(dir, 'LICENSE'), licenseText);
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({
+        ...pkgChristmasJson,
+        name: '@event-overlay/' + f.id,
+        description: f.desc,
+        keywords: [f.id, 'overlay', 'canvas', 'react', 'zero-dependency'],
+        repository: { ...pkgChristmasJson.repository, directory: 'packages/' + f.id }
+    }, null, 2));
+    fs.writeFileSync(path.join(dir, 'README.md'),
+        '# ' + f.name + ' ' + f.icon + '\n\n' + f.desc + '\n\n' +
+        '\`\`\`js\nimport { start, stop } from \'@event-overlay/' + f.id + '\';\nstart();\nstop();\n\`\`\`\n\n' +
+        'React:\n\n\`\`\`jsx\nimport { ' + f.component + ' } from \'@event-overlay/' + f.id + '/react\';\nexport function App() { return <' + f.component + ' />; }\n\`\`\`\n'
+    );
+}
