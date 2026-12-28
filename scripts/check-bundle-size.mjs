@@ -10,6 +10,7 @@ const ROOT_DIR = process.cwd();
 
 const BUDGETS = [
     { file: 'packages/core/dist/index.js', maxBytes: 35 * 1024, label: '@event-overlay/core (ESM)' },
+    { file: 'packages/halloween/dist/index.js', maxBytes: 60 * 1024, label: '@event-overlay/halloween (ESM)' },
     { file: 'packages/christmas/dist/index.js', maxBytes: 80 * 1024, label: '@event-overlay/christmas (ESM)' },
     { file: 'packages/diwali/dist/index.js', maxBytes: 90 * 1024, label: '@event-overlay/diwali (ESM)' },
     { file: 'packages/holi/dist/index.js', maxBytes: 90 * 1024, label: '@event-overlay/holi (ESM)' },

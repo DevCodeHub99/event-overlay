@@ -3876,11 +3876,12 @@ const HalloweenEvent = {
         this.options = options;
     },
     update(time, delta) {
-        if (!this.options.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
     },
     draw(ctx, width, height) {
         const t = this.elapsed;
-        if (this.options.enableBats !== false) {
+        const opts = this.options || {};
+        if (opts.enableBats !== false) {
             const count = width < 600 ? 3 : 7;
             for (let i = 0; i < count; i++) {
                 const x = ((i + 0.5) / count * (width + 48) + t * (32 + i * 4)) % (width + 48) - 24;
@@ -3888,7 +3889,7 @@ const HalloweenEvent = {
                 bat(ctx, x, y, -7 + 6 * Math.sin(8 * t + i));
             }
         }
-        if (this.options.enablePumpkins !== false) {
+        if (opts.enablePumpkins !== false) {
             const size = width < 600 ? 1 : 1.5;
             for (const x of [32 * size, width - 32 * size]) {
                 pumpkin(ctx, x, height - 92, size);
