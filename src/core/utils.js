@@ -49,20 +49,6 @@ export function prefersReducedMotion() {
 }
 
 /**
- * Step particle physics in-place (velocity integration with friction and gravity).
- * @param {Object} p - Particle with x, y, vx, vy, life
- * @param {number} gravity
- * @param {number} friction
- */
-export function stepParticle(p, gravity, friction) {
-    p.vx *= friction;
-    p.vy = (p.vy + gravity) * friction;
-    p.x += p.vx;
-    p.y += p.vy;
-    p.life++;
-}
-
-/**
  * Clamp a number between min and max.
  * @param {number} val
  * @param {number} min
@@ -71,42 +57,6 @@ export function stepParticle(p, gravity, friction) {
  */
 export function clamp(val, min, max) {
     return Math.max(min, Math.min(max, val));
-}
-
-/**
- * Linear interpolation between a and b.
- * @param {number} a
- * @param {number} b
- * @param {number} t
- * @returns {number}
- */
-export function lerp(a, b, t) {
-    return a + (b - a) * t;
-}
-
-/**
- * Convert hex color string to RGB object.
- * @param {string} hex
- * @returns {{ r: number, g: number, b: number }}
- */
-export function hexToRgb(hex) {
-    const clean = hex.replace('#', '');
-    const num = parseInt(clean, 16);
-    return {
-        r: (num >> 16) & 255,
-        g: (num >> 8) & 255,
-        b: num & 255
-    };
-}
-
-/**
- * Format RGBA color string with clamped alpha.
- * @param {{ r: number, g: number, b: number }} c
- * @param {number} alpha
- * @returns {string}
- */
-export function rgbToString(c, alpha = 1) {
-    return `rgba(${c.r},${c.g},${c.b},${clamp(alpha, 0, 1)})`;
 }
 
 export function safeInt(val, min, max, fallback) {
