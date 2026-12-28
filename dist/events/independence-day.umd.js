@@ -70,20 +70,6 @@ function prefersReducedMotion() {
 }
 
 /**
- * Step particle physics in-place (velocity integration with friction and gravity).
- * @param {Object} p - Particle with x, y, vx, vy, life
- * @param {number} gravity
- * @param {number} friction
- */
-function stepParticle(p, gravity, friction) {
-    p.vx *= friction;
-    p.vy = (p.vy + gravity) * friction;
-    p.x += p.vx;
-    p.y += p.vy;
-    p.life++;
-}
-
-/**
  * Clamp a number between min and max.
  * @param {number} val
  * @param {number} min
@@ -92,42 +78,6 @@ function stepParticle(p, gravity, friction) {
  */
 function clamp(val, min, max) {
     return Math.max(min, Math.min(max, val));
-}
-
-/**
- * Linear interpolation between a and b.
- * @param {number} a
- * @param {number} b
- * @param {number} t
- * @returns {number}
- */
-function lerp(a, b, t) {
-    return a + (b - a) * t;
-}
-
-/**
- * Convert hex color string to RGB object.
- * @param {string} hex
- * @returns {{ r: number, g: number, b: number }}
- */
-function hexToRgb(hex) {
-    const clean = hex.replace('#', '');
-    const num = parseInt(clean, 16);
-    return {
-        r: (num >> 16) & 255,
-        g: (num >> 8) & 255,
-        b: num & 255
-    };
-}
-
-/**
- * Format RGBA color string with clamped alpha.
- * @param {{ r: number, g: number, b: number }} c
- * @param {number} alpha
- * @returns {string}
- */
-function rgbToString(c, alpha = 1) {
-    return `rgba(${c.r},${c.g},${c.b},${clamp(alpha, 0, 1)})`;
 }
 
 function safeInt(val, min, max, fallback) {
@@ -258,7 +208,11 @@ class EventOverlayEngine {
 
     _getContainer() {
         if (this.containerSelector && typeof document !== 'undefined') {
-            return document.querySelector(this.containerSelector) || document.body;
+            try {
+                return document.querySelector(this.containerSelector) || document.body;
+            } catch {
+                return document.body;
+            }
         }
         return typeof document !== 'undefined' ? document.body : null;
     }
@@ -533,6 +487,13 @@ class EventOverlayEngine {
             closeBtn.addEventListener('mouseleave', () => {
                 closeBtn.style.color = '#94A3B8';
                 closeBtn.style.background = 'rgba(255,255,255,0.08)';
+            });
+            closeBtn.addEventListener('focus', () => {
+                closeBtn.style.outline = '2px solid #38bdf8';
+                closeBtn.style.outlineOffset = '2px';
+            });
+            closeBtn.addEventListener('blur', () => {
+                closeBtn.style.outline = 'none';
             });
             closeBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
