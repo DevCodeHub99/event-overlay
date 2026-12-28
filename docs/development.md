@@ -10,8 +10,8 @@
 npm ci
 npm run build
 npm run typecheck
-npm test
-npm run test:e2e             # Playwright Chromium E2E tests
+npm test                     # unit, smoke, dismiss lifecycle, boundary & seeded property tests
+npm run test:e2e             # Playwright Chromium E2E tests (all 20 overlays & layout checks)
 npm run validate:packages    # dynamic workspace checks + npm pack --dry-run
 npm run validate:consumer    # packs tarballs & tests isolated ESM/CJS/React imports
 npm run check:bundle-size    # checks bundle size budgets
