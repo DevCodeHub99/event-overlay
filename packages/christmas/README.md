@@ -80,7 +80,7 @@ const overlay = start({
 ### HTML CDN
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@event-overlay/christmas@1.1.0/dist/index.umd.js" data-autostart></script>
+<script src="https://cdn.jsdelivr.net/npm/@event-overlay/christmas@1.2.0/dist/index.umd.js" data-autostart></script>
 ```
 
 ---

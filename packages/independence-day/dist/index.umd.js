@@ -1,5 +1,5 @@
 /**
- * 🇮🇳 @event-overlay/independence-day v1.1.0 — Standalone UMD
+ * 🇮🇳 @event-overlay/independence-day v1.2.0 — Standalone UMD
  * @license MIT
  */
 (function (root, factory) {
@@ -14,7 +14,7 @@
     'use strict';
 
 /**
- * 🇮🇳 @event-overlay/independence-day v1.1.0
+ * 🇮🇳 @event-overlay/independence-day v1.2.0
  * @license MIT
  */
 
@@ -99,7 +99,7 @@ function normalizeRgbColors(input, fallback) {
  * Framework-agnostic, zero-dependency HTML5 Canvas engine for plug-and-play event animations.
  *
  * @module event-overlay/engine
- * @version 1.1.0
+ * @version 1.2.0
  * @license MIT
  */
 

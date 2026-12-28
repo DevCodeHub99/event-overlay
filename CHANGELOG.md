@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
 ### Added
 - 16 new opt-in festival overlays for Issue #15 (`halloween`, `new-years-eve`, `lunar-new-year`, `eid-al-fitr`, `valentines-day`, `easter`, `carnival`, `makar-sankranti`, `navratri`, `durga-puja`, `dussehra`, `ganesh-chaturthi`, `krishna-janmashtami`, `onam`, `lohri`, `pongal`) with standalone packages, React wrappers, types, docs, and demo integration.
 - Focused Playwright Chromium E2E suite (`test/e2e/demo.spec.mjs`) covering all 20 overlays, desktop/mobile viewports, keyboard navigation, and reduced motion.

@@ -1,5 +1,5 @@
 /**
- * 🎆 @event-overlay/core v1.1.0 — UMD
+ * 🎆 @event-overlay/core v1.2.0 — UMD
  * @license MIT
  */
 (function (root, factory) {
@@ -13,7 +13,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
     'use strict';
 /**
- * 🎆 @event-overlay/core v1.1.0 — Headless Event Overlay Engine
+ * 🎆 @event-overlay/core v1.2.0 — Headless Event Overlay Engine
  * @license MIT
  */
 
@@ -96,7 +96,7 @@ function normalizeRgbColors(input, fallback) {
  * Framework-agnostic, zero-dependency HTML5 Canvas engine for plug-and-play event animations.
  *
  * @module event-overlay/engine
- * @version 1.1.0
+ * @version 1.2.0
  * @license MIT
  */
 
@@ -1008,7 +1008,7 @@ function isRunning() {
 
 
 const EventOverlay = {
-    version: '1.1.0',
+    version: '1.2.0',
     create,
     start,
     stop,

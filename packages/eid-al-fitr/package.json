@@ -1,6 +1,6 @@
 {
   "name": "@event-overlay/eid-al-fitr",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "Crescent moon and twinkling stars.",
   "main": "dist/index.cjs",

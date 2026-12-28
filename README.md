@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DevCodeHub99/event-overlay/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/release-v1.1.0-00bfff?style=flat-square" alt="GitHub Release v1.1.0" /></a>
+  <a href="https://github.com/DevCodeHub99/event-overlay/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/release-v1.2.0-00bfff?style=flat-square" alt="GitHub Release v1.2.0" /></a>
   <a href="https://www.npmjs.com/package/@event-overlay/core"><img src="https://img.shields.io/npm/v/@event-overlay/core.svg?style=flat-square&color=38bdf8&label=@event-overlay/core" alt="npm core version" /></a>
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/node-%3E%3D18-339933?style=flat-square" alt="Node 18+" />
@@ -38,7 +38,7 @@
 
 ## Packages
 
-### Core & Flagship Packages (Published on npm `v1.1.0`)
+### Core & Flagship Packages
 
 | Package | Install | Highlights |
 | :--- | :--- | :--- |
@@ -48,7 +48,7 @@
 | `@event-overlay/holi` | `npm i @event-overlay/holi` | Water balloons, sweeping pichkaari streams, gulal splashes & ambient color. |
 | `@event-overlay/independence-day` | `npm i @event-overlay/independence-day` | Tricolor silk waves, waving flags, kites, fighter jet airshows & flower petals. |
 
-### Additional Seasonal Overlays (Opt-In Workspaces — Next Minor Release)
+### Additional Seasonal Overlays (Opt-In Workspaces)
 
 All 16 additional overlays from `#15` are built into the unified bundle (`@event-overlay/core`) and standalone workspaces (`packages/*`):
 
@@ -122,7 +122,7 @@ stop();
 ### 3. Drop-in Browser CDN Script
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@event-overlay/christmas@1.1.0/dist/index.umd.js" data-autostart></script>
+<script src="https://cdn.jsdelivr.net/npm/@event-overlay/christmas@1.2.0/dist/index.umd.js" data-autostart></script>
 ```
 
 ---

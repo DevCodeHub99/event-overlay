@@ -1,5 +1,5 @@
 /**
- * 🍯 @event-overlay/pongal v1.1.0
+ * 🍯 @event-overlay/pongal v1.2.0
  * @license MIT
  */
 
@@ -84,7 +84,7 @@ function normalizeRgbColors(input, fallback) {
  * Framework-agnostic, zero-dependency HTML5 Canvas engine for plug-and-play event animations.
  *
  * @module event-overlay/engine
- * @version 1.1.0
+ * @version 1.2.0
  * @license MIT
  */
 
@@ -1055,7 +1055,7 @@ export {
 };
 
 const PongalOverlay = {
-    version: '1.1.0',
+    version: '1.2.0',
     start,
     stop,
     pause,
