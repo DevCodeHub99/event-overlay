@@ -9,12 +9,12 @@ Operating standard for human and automated contributors (including OpenBot and c
 
 ## Repository Architecture
 - `src/core/` — headless canvas engine (`engine.js`), utilities (`utils.js`), and shared types (`types.d.ts`).
-- `src/events/` — festival overlay modules (`christmas.js`, `diwali.js`, `holi.js`, `independence-day.js`).
+- `src/events/` — 20 self-contained festival overlay modules (e.g., `christmas.js`, `diwali.js`, `holi.js`, `independence-day.js`, `halloween.js`, and 15 additional Issue #15 overlays).
 - `src/react/` — React wrapper components.
 - `build.js` — zero-dependency build script emitting `dist/` and `packages/*`.
-- `packages/*` — publishable workspace packages discovered dynamically by CI and release workflows.
+- `packages/*` — publishable workspace packages (21 total) discovered dynamically by CI and release workflows.
 - `scripts/` — validation helpers (`validate-packages.mjs`, `check-bundle-size.mjs`, `check-secrets.mjs`).
-- `test/` — unit, lifecycle, and build smoke tests.
+- `test/` — unit, lifecycle, boundary/seeded-property, build smoke, and Playwright E2E tests (`test/e2e/`).
 - `index.html` — static demo website deployed to GitHub Pages.
 
 ## Branching & Commit Conventions
@@ -30,6 +30,7 @@ npm ci
 npm run build
 npm run typecheck
 npm test
+npm run test:e2e
 npm run validate:packages
 npm run check:bundle-size
 npm run check:secrets
