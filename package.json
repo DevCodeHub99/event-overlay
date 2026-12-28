@@ -75,6 +75,7 @@
         "build": "node build.js",
         "typecheck": "tsc --noEmit",
         "test": "node test/smoke-test.js && node test/dismiss-lifecycle-test.js && node test/christmas-test.js",
+        "test:e2e": "playwright test",
         "validate:packages": "node scripts/validate-packages.mjs",
         "validate:consumer": "node scripts/validate-packages.mjs --consumer",
         "check:bundle-size": "node scripts/check-bundle-size.mjs",
@@ -152,6 +153,7 @@
         }
     },
     "devDependencies": {
+        "@playwright/test": "^1.66.1",
         "@types/react": "^19.3.0",
         "react": "^19.3.1",
         "typescript": "^7.0.2"

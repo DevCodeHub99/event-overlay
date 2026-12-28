@@ -86,7 +86,7 @@ jobs:
 
           echo "Checking $BASE_URL/"
           HTML="$(curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors "$BASE_URL/")"
-          echo "$HTML" | grep -qi "event overlay" || { echo "FAIL: Unexpected HTML content"; exit 1; }
+          grep -qi "event overlay" <<< "$HTML" || { echo "FAIL: Unexpected HTML content"; exit 1; }
 
           for asset in \
             "dist/event-overlay.js" \

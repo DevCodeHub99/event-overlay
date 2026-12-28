@@ -1,0 +1,73 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Event Overlay Demo E2E', () => {
+    test('defaults to None with no active overlay canvas and renders clean desktop layout', async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err.message));
+
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto('/index.html');
+
+        await expect(page.locator('.event-btn[aria-pressed="true"]')).toHaveCount(0);
+        await expect(page.locator('canvas')).toHaveCount(0);
+        expect(errors).toEqual([]);
+    });
+
+    test('switches festivals without duplicating canvas elements', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto('/index.html');
+
+        for (const id of ['christmas', 'diwali', 'holi', 'independence-day']) {
+            await page.locator(`.event-btn[data-event="${id}"]`).click();
+            await expect(page.locator(`.event-btn[data-event="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
+            await expect(page.locator('canvas')).toHaveCount(1);
+        }
+    });
+
+    test('pause/resume toggle updates button state and preserves canvas', async ({ page }) => {
+        await page.goto('/index.html');
+        await page.locator('.event-btn[data-event="christmas"]').click();
+        await expect(page.locator('canvas')).toHaveCount(1);
+
+        const toggle = page.locator('#btnToggle');
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    test('supports keyboard arrow navigation across code snippet tabs', async ({ page }) => {
+        await page.goto('/index.html');
+        await page.locator('.event-btn[data-event="diwali"]').click();
+
+        const reactTab = page.locator('#tab-react');
+        const esmTab = page.locator('#tab-esm');
+        await reactTab.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(esmTab).toBeFocused();
+        await expect(esmTab).toHaveAttribute('aria-selected', 'true');
+        await expect(page.locator('#codeSnippet')).toContainText('@event-overlay/diwali');
+    });
+
+    test('renders cleanly on mobile viewport without horizontal overflow', async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 640 });
+        await page.goto('/index.html');
+        await page.locator('.event-btn[data-event="christmas"]').click();
+
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+        expect(overflow).toBe(false);
+    });
+
+    test('respects reduced-motion preference without crashing', async ({ browser }) => {
+        const context = await browser.newContext({ reducedMotion: 'reduce' });
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err.message));
+
+        await page.goto('/index.html');
+        await page.locator('.event-btn[data-event="christmas"]').click();
+        await expect(page.locator('canvas')).toHaveCount(1);
+        expect(errors).toEqual([]);
+        await context.close();
+    });
+});
