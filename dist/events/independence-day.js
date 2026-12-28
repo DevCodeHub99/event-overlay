@@ -115,6 +115,18 @@ function rgbToString(c, alpha = 1) {
     return `rgba(${c.r},${c.g},${c.b},${clamp(alpha, 0, 1)})`;
 }
 
+function safeInt(val, min, max, fallback) {
+    return typeof val === 'number' && Number.isFinite(val) ? Math.round(clamp(val, min, max)) : fallback;
+}
+
+function normalizeRgbColors(input, fallback) {
+    if (!Array.isArray(input)) return fallback;
+    const valid = input
+        .filter((c) => c && Number.isFinite(c.r) && Number.isFinite(c.g) && Number.isFinite(c.b))
+        .map((c) => ({ r: Math.round(clamp(c.r, 0, 255)), g: Math.round(clamp(c.g, 0, 255)), b: Math.round(clamp(c.b, 0, 255)) }));
+    return valid.length > 0 ? valid : fallback;
+}
+
 
 // ─── CORE ENGINE ───
 /**
@@ -1655,14 +1667,28 @@ const IndependenceDayEvent = {
         const h = Number.isFinite(height) && height > 0 ? height : 600;
         width = w;
         height = h;
-        this.maxFlags = options.maxFlags ?? 3;
-        this.maxKites = options.maxKites ?? 6;
-        this.maxJets = options.maxJets ?? 2;
-        this.maxFireworks = options.maxFireworks ?? 3;
-        this.maxPetals = options.maxPetals ?? 35;
+        const isMobile = width < 768;
+        this.reducedMotion = Boolean(options.reducedMotion);
+        this.maxFlags = safeInt(options.maxFlags, 0, 12, isMobile ? 2 : 3);
+        this.maxKites = safeInt(options.maxKites, 0, 20, isMobile ? 3 : 6);
+        this.maxJets = safeInt(options.maxJets, 0, 6, isMobile ? 1 : 2);
+        this.maxFireworks = safeInt(options.maxFireworks, 0, 10, isMobile ? 2 : 3);
+        this.maxPetals = safeInt(options.maxPetals, 0, 80, isMobile ? 16 : 35);
+        if (this.reducedMotion) {
+            this.maxFlags = Math.min(this.maxFlags, 1);
+            this.maxKites = Math.min(this.maxKites, 2);
+            this.maxJets = 0;
+            this.maxFireworks = 0;
+            this.maxPetals = Math.min(this.maxPetals, 10);
+        }
         this.showGlow = options.showGlow ?? true;
         this.showWave = options.showWave ?? true;
-        this.waveOpacity = options.waveOpacity ?? 0.65;
+        this.waveOpacity = typeof options.waveOpacity === 'number' && Number.isFinite(options.waveOpacity)
+            ? clamp(options.waveOpacity, 0, 1)
+            : 0.65;
+        this._lastBurstTime = -Infinity;
+        this._width = width;
+        this._height = height;
 
         this.silkWave = new TricolorSilkWave();
 
@@ -1697,13 +1723,20 @@ const IndependenceDayEvent = {
     },
 
     resize(width, height) {
-        // Dynamic handling
+        if (Number.isFinite(width) && width > 0) this._width = width;
+        if (Number.isFinite(height) && height > 0) this._height = height;
     },
 
     triggerBurst(x, y) {
-        if (this.fireworks) {
-            this.fireworks.push(new FireworkBurst(window.innerWidth, window.innerHeight, x, y));
-        }
+        if (this.reducedMotion || !this.fireworks) return 0;
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (now - (this._lastBurstTime || 0) < 120) return 0;
+        if (this.fireworks.length >= Math.max(this.maxFireworks || 3, 6)) return 0;
+        this._lastBurstTime = now;
+        const w = this._width || (typeof window !== 'undefined' ? window.innerWidth : 800);
+        const h = this._height || (typeof window !== 'undefined' ? window.innerHeight : 600);
+        this.fireworks.push(new FireworkBurst(w, h, x, y));
+        return 1;
     },
 
     update(time, delta, width, height) {

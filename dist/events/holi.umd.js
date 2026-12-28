@@ -130,6 +130,18 @@ function rgbToString(c, alpha = 1) {
     return `rgba(${c.r},${c.g},${c.b},${clamp(alpha, 0, 1)})`;
 }
 
+function safeInt(val, min, max, fallback) {
+    return typeof val === 'number' && Number.isFinite(val) ? Math.round(clamp(val, min, max)) : fallback;
+}
+
+function normalizeRgbColors(input, fallback) {
+    if (!Array.isArray(input)) return fallback;
+    const valid = input
+        .filter((c) => c && Number.isFinite(c.r) && Number.isFinite(c.g) && Number.isFinite(c.b))
+        .map((c) => ({ r: Math.round(clamp(c.r, 0, 255)), g: Math.round(clamp(c.g, 0, 255)), b: Math.round(clamp(c.b, 0, 255)) }));
+    return valid.length > 0 ? valid : fallback;
+}
+
 
 // ─── CORE ENGINE ───
 /**
@@ -1325,11 +1337,18 @@ const HoliEvent = {
         options = options && typeof options === 'object' ? options : {};
         const w = (Number.isFinite(width) && width > 0) ? width : (typeof window !== 'undefined' ? window.innerWidth : 800);
         const h = (Number.isFinite(height) && height > 0) ? height : (typeof window !== 'undefined' ? window.innerHeight : 600);
+        const isMobile = w < 768;
 
-        this.colors = options.colors || HOLI_COLORS;
-        this.maxBalloons = options.maxBalloons ?? 15;
-        this.maxPichkaaris = options.maxPichkaaris ?? 4;
+        this.reducedMotion = Boolean(options.reducedMotion);
+        this.colors = normalizeRgbColors(options.colors, HOLI_COLORS);
+        this.maxBalloons = safeInt(options.maxBalloons, 0, 30, isMobile ? 7 : 15);
+        this.maxPichkaaris = safeInt(options.maxPichkaaris, 0, 10, isMobile ? 2 : 4);
+        if (this.reducedMotion) {
+            this.maxBalloons = Math.min(this.maxBalloons, 3);
+            this.maxPichkaaris = 0;
+        }
         this.showAmbient = options.showAmbient ?? true;
+        this._lastBurstTime = -Infinity;
 
         this.balloons = [];
         this.splashes = [];
@@ -1361,9 +1380,18 @@ const HoliEvent = {
     },
 
     triggerBurst(x, y) {
+        if (this.reducedMotion) return 0;
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (now - (this._lastBurstTime || 0) < 120) return 0;
+        this._lastBurstTime = now;
+        if (!Array.isArray(this.splashes)) this.splashes = [];
+        while (this.splashes.length >= MAX_SPLASHES) {
+            this.splashes.shift();
+        }
         const colors = this.colors || HOLI_COLORS;
         const color = colors[Math.floor(Math.random() * colors.length)];
         this.splashes.push(new Splash(x, y, color, randomRange(18, 32)));
+        return 1;
     },
 
     update(time, delta, width, height) {
