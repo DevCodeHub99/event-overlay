@@ -1307,8 +1307,9 @@ const HoliEvent = {
     name: 'Holi Festival Overlay',
 
     init(ctx, width, height, options = {}) {
-        const w = width || (typeof window !== 'undefined' ? window.innerWidth : 800);
-        const h = height || (typeof window !== 'undefined' ? window.innerHeight : 600);
+        options = options && typeof options === 'object' ? options : {};
+        const w = (Number.isFinite(width) && width > 0) ? width : (typeof window !== 'undefined' ? window.innerWidth : 800);
+        const h = (Number.isFinite(height) && height > 0) ? height : (typeof window !== 'undefined' ? window.innerHeight : 600);
 
         this.colors = options.colors || HOLI_COLORS;
         this.maxBalloons = options.maxBalloons ?? 15;
@@ -1333,8 +1334,8 @@ const HoliEvent = {
     },
 
     resize(width, height) {
-        const w = width || window.innerWidth;
-        const h = height || window.innerHeight;
+        const w = (Number.isFinite(width) && width > 0) ? width : (typeof window !== 'undefined' ? window.innerWidth : 800);
+        const h = (Number.isFinite(height) && height > 0) ? height : (typeof window !== 'undefined' ? window.innerHeight : 600);
         const colors = this.colors || HOLI_COLORS;
         this.ambientCorners = [
             new AmbientCorner(0, 0, w, h, colors),
@@ -1351,6 +1352,7 @@ const HoliEvent = {
     },
 
     update(time, delta, width, height) {
+        if (!Number.isFinite(time) || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
         // Spawn balloons
         if (time - this.lastDropTime > this.nextDropDelay) {
             if (this.balloons.length < this.maxBalloons) {
@@ -1407,6 +1409,8 @@ const HoliEvent = {
     },
 
     draw(ctx, width, height, time) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        time = Number.isFinite(time) ? time : 0;
         // Ambient Corners
         if (this.showAmbient) {
             for (let c = 0; c < this.ambientCorners.length; c++) {
@@ -1475,12 +1479,14 @@ let _chakraSpriteCanvas = null;
 
 function getAshokaChakraSprite() {
     if (_chakraSpriteCanvas) return _chakraSpriteCanvas;
+    if (typeof document === 'undefined') return null;
 
     const size = 128; // High-res cache
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
 
     const center = size / 2;
     const radius = size * 0.44;
@@ -1703,13 +1709,15 @@ class WavingFlag {
         const chakraWave = Math.sin(chakraCenterX * this.waveFreq - waveTime) * this.waveAmp * 0.5;
         const chakraY = stripeH * 1.5 - chakraDiameter / 2 + chakraWave;
 
-        ctx.drawImage(
-            chakraSprite,
-            chakraCenterX - chakraDiameter / 2,
-            chakraY,
-            chakraDiameter,
-            chakraDiameter
-        );
+        if (chakraSprite) {
+            ctx.drawImage(
+                chakraSprite,
+                chakraCenterX - chakraDiameter / 2,
+                chakraY,
+                chakraDiameter,
+                chakraDiameter
+            );
+        }
 
         // Subtle fabric ripple shadow
         const shadowGrad = ctx.createLinearGradient(0, 0, w, 0);
@@ -2141,6 +2149,11 @@ const IndependenceDayEvent = {
     name: 'Independence Day Overlay',
 
     init(ctx, width, height, options = {}) {
+        options = options && typeof options === 'object' ? options : {};
+        const w = Number.isFinite(width) && width > 0 ? width : 800;
+        const h = Number.isFinite(height) && height > 0 ? height : 600;
+        width = w;
+        height = h;
         this.maxFlags = options.maxFlags ?? 3;
         this.maxKites = options.maxKites ?? 6;
         this.maxJets = options.maxJets ?? 2;
@@ -2193,6 +2206,7 @@ const IndependenceDayEvent = {
     },
 
     update(time, delta, width, height) {
+        if (!Number.isFinite(time) || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
         // Flags
         if (this.flags.length < this.maxFlags) {
             this.flags.push(new WavingFlag(width, height));
@@ -2244,6 +2258,8 @@ const IndependenceDayEvent = {
     },
 
     draw(ctx, width, height, time) {
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        time = Number.isFinite(time) ? time : 0;
         // 1. Ambient Glow
         if (this.showGlow) {
             this.ambient.draw(ctx, width, height, time);
@@ -3888,13 +3904,16 @@ const HalloweenEvent = {
     name: 'Halloween',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableBats !== false) {
             const count = width < 600 ? 3 : 7;
@@ -3957,13 +3976,16 @@ const NewYearsEveEvent = {
     name: "New Year's Eve",
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableClock !== false) {
             const r = width < 600 ? 24 : 34;
@@ -4035,13 +4057,16 @@ const LunarNewYearEvent = {
     name: 'Lunar New Year',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableLanterns !== false) {
             const count = width < 600 ? 3 : 5;
@@ -4087,13 +4112,16 @@ const EidAlFitrEvent = {
     name: 'Eid al-Fitr',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableCrescent !== false) {
             const r = width < 600 ? 22 : 34;
@@ -4150,13 +4178,16 @@ const ValentinesDayEvent = {
     name: "Valentine's Day",
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableHearts === false) return;
         const count = width < 600 ? 12 : 22;
@@ -4204,13 +4235,16 @@ const EasterEvent = {
     name: 'Easter',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableEggs === false) return;
         const count = width < 600 ? 4 : 6;
@@ -4258,13 +4292,16 @@ const CarnivalEvent = {
     name: 'Carnival',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableStreamers !== false) {
             const count = width < 600 ? 6 : 10;
@@ -4330,13 +4367,16 @@ const MakarSankrantiEvent = {
     name: 'Makar Sankranti',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableKites === false) return;
         const count = width < 600 ? 4 : 8;
@@ -4392,13 +4432,16 @@ const NavratriEvent = {
     name: 'Navratri',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enablePatterns !== false) {
             drawMandala(ctx, 56, 56, width < 600 ? 28 : 40, t * 0.5);
@@ -4443,13 +4486,16 @@ const DurgaPujaEvent = {
     name: 'Durga Puja',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableFlowers !== false) {
             const count = width < 600 ? 12 : 24;
@@ -4505,13 +4551,16 @@ const DussehraEvent = {
     name: 'Dussehra',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableTrails !== false) {
             const count = width < 600 ? 12 : 22;
@@ -4561,13 +4610,16 @@ const GaneshChaturthiEvent = {
     name: 'Ganesh Chaturthi',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableMarigolds !== false) {
             const count = width < 600 ? 12 : 24;
@@ -4619,13 +4671,16 @@ const KrishnaJanmashtamiEvent = {
     name: 'Krishna Janmashtami',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enableFlute !== false) {
             ctx.save();
@@ -4685,13 +4740,16 @@ const OnamEvent = {
     name: 'Onam',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         if (opts.enablePookalam === false) return;
         const r = width < 600 ? 28 : 42;
@@ -4709,13 +4767,16 @@ const LohriEvent = {
     name: 'Lohri',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         const cx = width / 2;
         const baseY = height - 76;
@@ -4777,13 +4838,16 @@ const PongalEvent = {
     name: 'Pongal',
     init(ctx, width, height, options = {}) {
         this.elapsed = 0;
-        this.options = options;
+        this.options = options && typeof options === 'object' ? options : {};
     },
     update(time, delta) {
-        if (!this.options?.reducedMotion) this.elapsed += delta / 1000;
+        if (!this.options?.reducedMotion && Number.isFinite(delta) && delta > 0) {
+            this.elapsed += Math.min(delta, 100) / 1000;
+        }
     },
     draw(ctx, width, height) {
-        const t = this.elapsed;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+        const t = Number.isFinite(this.elapsed) ? this.elapsed : 0;
         const opts = this.options || {};
         const cx = width / 2;
         const baseY = height - 76;
