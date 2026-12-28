@@ -85,7 +85,21 @@ for (const dir of workspaces) {
 
 // 2. npm pack --dry-run (and optional isolated consumer test)
 const tempRoot = RUN_CONSUMER ? fs.mkdtempSync(path.join(os.tmpdir(), 'event-overlay-pack-')) : null;
-const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+const npmCliPath =
+    process.env.npm_execpath ||
+    (process.platform === 'win32'
+        ? path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')
+        : '');
+
+function runNpm(args, options = {}) {
+    if (npmCliPath && fs.existsSync(npmCliPath)) {
+        return execFileSync(process.execPath, [npmCliPath, ...args], options);
+    }
+    if (process.platform === 'win32') {
+        return execFileSync('npm.cmd', args, { ...options, shell: false });
+    }
+    return execFileSync('npm', args, options);
+}
 
 try {
     for (const dir of workspaces) {
@@ -95,10 +109,9 @@ try {
             ? ['pack', pkgDir, '--pack-destination', tempRoot, '--json']
             : ['pack', pkgDir, '--dry-run', '--json'];
 
-        const raw = execFileSync(npmCmd, packArgs, {
+        const raw = runNpm(packArgs, {
             cwd: ROOT_DIR,
-            encoding: 'utf8',
-            shell: process.platform === 'win32'
+            encoding: 'utf8'
         });
         const packInfo = JSON.parse(raw)[0];
         assert(packInfo && packInfo.files.length > 0, `[${dir}] tarball has ${packInfo?.files?.length ?? 0} files (${packInfo?.size ?? 0} B)`);
@@ -111,10 +124,9 @@ try {
                 path.join(consumerDir, 'package.json'),
                 JSON.stringify({ name: `consumer-${dir}`, private: true, type: 'module' }, null, 2)
             );
-            execFileSync(npmCmd, ['install', '--no-save', '--no-audit', '--no-fund', tarball], {
+            runNpm(['install', '--no-save', '--no-audit', '--no-fund', tarball], {
                 cwd: consumerDir,
-                stdio: 'pipe',
-                shell: process.platform === 'win32'
+                stdio: 'pipe'
             });
 
             // ESM import test
