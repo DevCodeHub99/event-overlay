@@ -1686,7 +1686,7 @@ const IndependenceDayEvent = {
         this.waveOpacity = typeof options.waveOpacity === 'number' && Number.isFinite(options.waveOpacity)
             ? clamp(options.waveOpacity, 0, 1)
             : 0.65;
-        this._lastBurstTime = 0;
+        this._lastBurstTime = -Infinity;
         this._width = width;
         this._height = height;
 

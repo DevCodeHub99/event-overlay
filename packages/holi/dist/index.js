@@ -1333,7 +1333,7 @@ const HoliEvent = {
             this.maxPichkaaris = 0;
         }
         this.showAmbient = options.showAmbient ?? true;
-        this._lastBurstTime = 0;
+        this._lastBurstTime = -Infinity;
 
         this.balloons = [];
         this.splashes = [];

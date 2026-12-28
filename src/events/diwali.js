@@ -552,7 +552,7 @@ export const DiwaliEvent = {
         const isMobile = Number.isFinite(width) && width > 0 && width < 768;
         this.reducedMotion = Boolean(options.reducedMotion);
         this.maxSparks = this.reducedMotion ? 120 : (isMobile ? 420 : MAX_SPARKS);
-        this._lastBurstTime = 0;
+        this._lastBurstTime = -Infinity;
 
         // Configuration
         this.colors = normalizeRgbColors(options.colors, DIWALI_COLORS);
