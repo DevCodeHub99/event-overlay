@@ -1,0 +1,9 @@
+# Default code owner
+* @DevCodeHub99
+
+# High-risk CI/CD, build, and release surfaces
+/.github/ @DevCodeHub99
+/scripts/ @DevCodeHub99
+/build.js @DevCodeHub99
+/package.json @DevCodeHub99
+/package-lock.json @DevCodeHub99

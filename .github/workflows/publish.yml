@@ -4,35 +4,95 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release git tag to publish (e.g., v1.2.0 or v1.2.0-next.1)'
+        required: true
+        type: string
+      dist_tag:
+        description: 'npm distribution tag'
+        required: true
+        type: choice
+        default: latest
+        options:
+          - latest
+          - next
+          - beta
+      dry_run:
+        description: 'Dry run only (validate without publishing)'
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
-  id-token: write # Required for generating NPM provenance (SLSA security standard)
 
 concurrency:
   group: publish-npm
   cancel-in-progress: false
 
 jobs:
-  publish-npm:
+  validate-release:
+    name: Validate Release Tag & Packages
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      ref: ${{ steps.meta.outputs.ref }}
+      version: ${{ steps.meta.outputs.version }}
+      dist_tag: ${{ steps.meta.outputs.dist_tag }}
+      dry_run: ${{ steps.meta.outputs.dry_run }}
+
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
+      - name: Determine Release Metadata
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+            IS_PRE="${{ github.event.release.prerelease }}"
+            DIST_TAG="latest"
+            if [ "$IS_PRE" = "true" ]; then
+              DIST_TAG="next"
+            fi
+            DRY_RUN="false"
+          else
+            TAG="${{ inputs.tag }}"
+            DIST_TAG="${{ inputs.dist_tag }}"
+            DRY_RUN="${{ inputs.dry_run }}"
+          fi
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "FAIL: Tag '$TAG' must match SemVer vX.Y.Z or vX.Y.Z-prerelease"
+            exit 1
+          fi
+
+          VERSION="${TAG#v}"
+          echo "ref=refs/tags/$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=$DIST_TAG" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$DRY_RUN" >> "$GITHUB_OUTPUT"
+          echo "Validated metadata: tag=$TAG version=$VERSION dist_tag=$DIST_TAG dry_run=$DRY_RUN"
+
+      - name: Checkout Release Tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          node-version: 22.x # Use Node 22+ which includes npm CLI with native OIDC support
-          registry-url: 'https://registry.npmjs.org'
-          cache: 'npm'
+          ref: ${{ steps.meta.outputs.ref }}
 
-      - name: Update npm to latest
-        run: npm install -g npm@latest
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+          cache: 'npm'
 
       - name: Install Dependencies
         run: npm ci
+
+      - name: Verify Tag Matches Root Package Version
+        env:
+          EXPECTED_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          node -e "const pkg = require('./package.json'); if (pkg.version !== process.env.EXPECTED_VERSION) { console.error('FAIL: package.json version ' + pkg.version + ' !== tag version ' + process.env.EXPECTED_VERSION); process.exit(1); } console.log('PASS: root version matches ' + pkg.version);"
 
       - name: Build Packages
         run: npm run build
@@ -40,18 +100,61 @@ jobs:
       - name: Typecheck & Test
         run: npm run typecheck && npm test
 
-      - name: Publish to NPM
+      - name: Validate Workspaces, Tarballs & Isolated Consumer Imports
+        run: node scripts/validate-packages.mjs --consumer
+
+  publish-npm:
+    name: Publish Workspaces to npm
+    needs: validate-release
+    if: needs.validate-release.outputs.dry_run == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write # Required for npm OIDC Trusted Publishing & provenance
+
+    steps:
+      - name: Checkout Release Tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.validate-release.outputs.ref }}
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.x'
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'npm'
+
+      - name: Install Dependencies & Build
+        run: npm ci && npm run build
+
+      - name: Publish Changed/Unpublished Workspaces (Dynamic Discovery)
+        env:
+          DIST_TAG: ${{ needs.validate-release.outputs.dist_tag }}
         shell: bash
         run: |
           set -euo pipefail
-          for dir in core christmas diwali holi independence-day; do
-            pkg_json="./packages/$dir/package.json"
+          for pkg_json in ./packages/*/package.json; do
+            pkg_dir="$(dirname "$pkg_json")"
             name="$(node -p "require('$pkg_json').name")"
             version="$(node -p "require('$pkg_json').version")"
             if npm view "$name@$version" version >/dev/null 2>&1; then
-              echo "Skipping $name@$version (already published)"
+              echo "SKIP: $name@$version is already published"
             else
-              echo "Publishing $name@$version from ./packages/$dir"
-              npm publish "./packages/$dir" --access public --provenance
+              echo "PUBLISH: $name@$version (tag: $DIST_TAG) from $pkg_dir"
+              npm publish "$pkg_dir" --access public --tag "$DIST_TAG" --provenance
             fi
+          done
+
+      - name: Verify Published Versions on npm Registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pkg_json in ./packages/*/package.json; do
+            name="$(node -p "require('$pkg_json').name")"
+            version="$(node -p "require('$pkg_json').version")"
+            live="$(npm view "$name@$version" version)"
+            echo "VERIFIED: $name@$live"
           done

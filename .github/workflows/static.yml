@@ -7,31 +7,38 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build-and-validate:
+    name: Build & Validate Production Artifact
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22.x'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
 
       - name: Build Distributions & Demo Artifacts
         run: npm run build
+
+      - name: Typecheck & Test
+        run: npm run typecheck && npm test
+
+      - name: Validate Workspaces & Tarballs
+        run: node scripts/validate-packages.mjs
 
       - name: Stage Pages Artifact
         run: |
@@ -40,13 +47,59 @@ jobs:
           cp -r dist _site/dist
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
 
-      - name: Upload Artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload Validated Artifact
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: '_site'
 
-      - name: Deploy to GitHub Pages
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build-and-validate
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Deploy Validated Artifact
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
+  smoke-test:
+    name: Post-Deployment HTTP Smoke Tests
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Verify Live Pages URL & Static Assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE_URL="https://devcodehub99.github.io/event-overlay"
+
+          echo "Checking $BASE_URL/"
+          HTML="$(curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors "$BASE_URL/")"
+          echo "$HTML" | grep -qi "event overlay" || { echo "FAIL: Unexpected HTML content"; exit 1; }
+
+          for asset in \
+            "dist/event-overlay.js" \
+            "dist/event-overlay.umd.js" \
+            "dist/events/christmas.js" \
+            "dist/events/diwali.js" \
+            "dist/events/holi.js" \
+            "dist/events/independence-day.js"; do
+            STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 3 "$BASE_URL/$asset")"
+            echo "$asset -> HTTP $STATUS"
+            if [ "$STATUS" -ne 200 ]; then
+              echo "FAIL: $BASE_URL/$asset returned HTTP $STATUS"
+              exit 1
+            fi
+          done
+          echo "PASS: All post-deployment HTTP smoke tests succeeded."
