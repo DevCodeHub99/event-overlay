@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/DevCodeHub99/event-overlay/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/release-v1.2.0-00bfff?style=flat-square" alt="GitHub Release v1.2.0" /></a>
-  <a href="https://www.npmjs.com/package/@event-overlay/core"><img src="https://img.shields.io/npm/v/@event-overlay/core.svg?style=flat-square&color=38bdf8&label=@event-overlay/core" alt="npm core version" /></a>
+  <a href="https://www.npmjs.com/search?q=%40event-overlay"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fdevcodehub99.github.io%2Fevent-overlay%2Fbadges%2Fnpm-downloads.json" alt="Monthly @event-overlay downloads across all packages" /></a>
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/node-%3E%3D18-339933?style=flat-square" alt="Node 18+" />
   <img src="https://img.shields.io/badge/typescript-ready-3178c6?style=flat-square" alt="TypeScript Ready" />

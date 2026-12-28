@@ -218,7 +218,7 @@
     "scripts": {
         "build": "node build.js",
         "typecheck": "tsc --noEmit",
-        "test": "node test/smoke-test.js && node test/dismiss-lifecycle-test.js && node test/christmas-test.js && node test/halloween-test.js && node test/dismiss-lifecycle-test.js halloween && node test/extra-festivals-test.js && node test/boundary-and-property-test.js && node test/legacy-overlays-test.js",
+        "test": "node test/smoke-test.js && node test/dismiss-lifecycle-test.js && node test/christmas-test.js && node test/halloween-test.js && node test/dismiss-lifecycle-test.js halloween && node test/extra-festivals-test.js && node test/boundary-and-property-test.js && node test/legacy-overlays-test.js && node test/download-badge-test.js",
         "test:e2e": "playwright test",
         "validate:packages": "node scripts/validate-packages.mjs",
         "validate:consumer": "node scripts/validate-packages.mjs --consumer",
