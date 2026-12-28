@@ -89,10 +89,10 @@ jobs:
         with:
           ref: ${{ steps.meta.outputs.ref }}
 
-      - name: Setup Node.js 22.x
+      - name: Setup Node.js 24.x (bundles npm 11.5.1+ for OIDC)
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '22.x'
+          node-version: '24.x'
           cache: 'npm'
 
       - name: Install Dependencies
@@ -130,12 +130,17 @@ jobs:
         with:
           ref: ${{ needs.validate-release.outputs.ref }}
 
-      - name: Setup Node.js 22.x
+      - name: Setup Node.js 24.x (npm 11.5.1+ native OIDC, no blank authToken)
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '22.x'
-          registry-url: 'https://registry.npmjs.org'
+          node-version: '24.x'
           cache: 'npm'
+
+      - name: Verify npm >= 11.5.1 for OIDC Trusted Publishing
+        run: |
+          npm_ver="$(npm -v)"
+          echo "Detected npm $npm_ver"
+          node -e "const [maj,min,pat]=process.argv[1].split('.').map(Number); if (maj < 11 || (maj === 11 && (min < 5 || (min === 5 && pat < 1)))) { console.error('FAIL: npm >= 11.5.1 required for OIDC'); process.exit(1); }" "$npm_ver"
 
       - name: Install Dependencies & Build
         run: npm ci && npm run build
