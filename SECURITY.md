@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Only the latest minor release line (`1.1.x`) receives security fixes.
+Only the latest minor release line (`1.2.x`) receives security fixes.
 
 ## Reporting a Vulnerability
 

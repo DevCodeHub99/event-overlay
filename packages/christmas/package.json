@@ -1,6 +1,6 @@
 {
   "name": "@event-overlay/christmas",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "🎄 Atmospheric Christmas at Dusk celebration overlay with multilayer snowfall, curved string lights, procedural tree, and golden sparkle bursts. Zero dependencies.",
   "main": "dist/index.cjs",
