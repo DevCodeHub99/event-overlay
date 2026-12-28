@@ -16,6 +16,21 @@ import { IndependenceDayEvent } from './events/independence-day.js';
 import { HoliEvent } from './events/holi.js';
 import { DiwaliEvent } from './events/diwali.js';
 import { HalloweenEvent } from './events/halloween.js';
+import { NewYearsEveEvent } from './events/new-years-eve.js';
+import { LunarNewYearEvent } from './events/lunar-new-year.js';
+import { EidAlFitrEvent } from './events/eid-al-fitr.js';
+import { ValentinesDayEvent } from './events/valentines-day.js';
+import { EasterEvent } from './events/easter.js';
+import { CarnivalEvent } from './events/carnival.js';
+import { MakarSankrantiEvent } from './events/makar-sankranti.js';
+import { NavratriEvent } from './events/navratri.js';
+import { DurgaPujaEvent } from './events/durga-puja.js';
+import { DussehraEvent } from './events/dussehra.js';
+import { GaneshChaturthiEvent } from './events/ganesh-chaturthi.js';
+import { KrishnaJanmashtamiEvent } from './events/krishna-janmashtami.js';
+import { OnamEvent } from './events/onam.js';
+import { LohriEvent } from './events/lohri.js';
+import { PongalEvent } from './events/pongal.js';
 import { ChristmasEvent, CHRISTMAS_COLORS } from './events/christmas.js';
 
 // Auto-register built-in event modules
@@ -24,6 +39,21 @@ registerEvent(HoliEvent);
 registerEvent(DiwaliEvent);
 registerEvent(ChristmasEvent);
 registerEvent(HalloweenEvent);
+registerEvent(NewYearsEveEvent);
+registerEvent(LunarNewYearEvent);
+registerEvent(EidAlFitrEvent);
+registerEvent(ValentinesDayEvent);
+registerEvent(EasterEvent);
+registerEvent(CarnivalEvent);
+registerEvent(MakarSankrantiEvent);
+registerEvent(NavratriEvent);
+registerEvent(DurgaPujaEvent);
+registerEvent(DussehraEvent);
+registerEvent(GaneshChaturthiEvent);
+registerEvent(KrishnaJanmashtamiEvent);
+registerEvent(OnamEvent);
+registerEvent(LohriEvent);
+registerEvent(PongalEvent);
 
 // Singleton active instance pointer
 let _activeInstance = null;
@@ -151,6 +181,21 @@ export {
     HoliEvent,
     DiwaliEvent,
     HalloweenEvent,
+    NewYearsEveEvent,
+    LunarNewYearEvent,
+    EidAlFitrEvent,
+    ValentinesDayEvent,
+    EasterEvent,
+    CarnivalEvent,
+    MakarSankrantiEvent,
+    NavratriEvent,
+    DurgaPujaEvent,
+    DussehraEvent,
+    GaneshChaturthiEvent,
+    KrishnaJanmashtamiEvent,
+    OnamEvent,
+    LohriEvent,
+    PongalEvent,
     ChristmasEvent,
     CHRISTMAS_COLORS
 };
@@ -175,6 +220,21 @@ const EventOverlay = {
     HoliEvent,
     DiwaliEvent,
     HalloweenEvent,
+    NewYearsEveEvent,
+    LunarNewYearEvent,
+    EidAlFitrEvent,
+    ValentinesDayEvent,
+    EasterEvent,
+    CarnivalEvent,
+    MakarSankrantiEvent,
+    NavratriEvent,
+    DurgaPujaEvent,
+    DussehraEvent,
+    GaneshChaturthiEvent,
+    KrishnaJanmashtamiEvent,
+    OnamEvent,
+    LohriEvent,
+    PongalEvent,
     ChristmasEvent,
     CHRISTMAS_COLORS,
     EventOverlayEngine

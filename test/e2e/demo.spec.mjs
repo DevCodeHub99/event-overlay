@@ -17,7 +17,14 @@ test.describe('Event Overlay Demo E2E', () => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.goto('/index.html');
 
-        for (const id of ['christmas', 'halloween', 'diwali', 'holi', 'independence-day']) {
+        const events = [
+            'christmas', 'halloween', 'new-years-eve', 'lunar-new-year',
+            'eid-al-fitr', 'valentines-day', 'easter', 'carnival',
+            'makar-sankranti', 'navratri', 'durga-puja', 'dussehra',
+            'ganesh-chaturthi', 'krishna-janmashtami', 'onam', 'lohri',
+            'pongal', 'diwali', 'holi', 'independence-day'
+        ];
+        for (const id of events) {
             await page.locator(`.event-btn[data-event="${id}"]`).click();
             await expect(page.locator(`.event-btn[data-event="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
             await expect(page.locator('canvas')).toHaveCount(1);

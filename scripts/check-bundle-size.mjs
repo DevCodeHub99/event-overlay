@@ -15,8 +15,8 @@ const BUDGETS = [
     { file: 'packages/diwali/dist/index.js', maxBytes: 90 * 1024, label: '@event-overlay/diwali (ESM)' },
     { file: 'packages/holi/dist/index.js', maxBytes: 90 * 1024, label: '@event-overlay/holi (ESM)' },
     { file: 'packages/independence-day/dist/index.js', maxBytes: 90 * 1024, label: '@event-overlay/independence-day (ESM)' },
-    { file: 'dist/event-overlay.js', maxBytes: 180 * 1024, label: 'Unified bundle (ESM)' },
-    { file: 'dist/event-overlay.min.js', maxBytes: 160 * 1024, label: 'Unified bundle (min)' }
+    { file: 'dist/event-overlay.js', maxBytes: 220 * 1024, label: 'Unified bundle (ESM)' },
+    { file: 'dist/event-overlay.min.js', maxBytes: 180 * 1024, label: 'Unified bundle (min)' }
 ];
 
 let failed = false;

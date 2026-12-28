@@ -66,7 +66,142 @@
             "types": "./dist/events/halloween-react.d.ts",
             "import": "./src/react/halloween.jsx"
         },
-        "./umd/halloween": "./dist/events/halloween.umd.js"
+        "./umd/halloween": "./dist/events/halloween.umd.js",
+        "./new-years-eve": {
+            "types": "./dist/events/new-years-eve.d.ts",
+            "import": "./dist/events/new-years-eve.js"
+        },
+        "./react/new-years-eve": {
+            "types": "./dist/events/new-years-eve-react.d.ts",
+            "import": "./src/react/new-years-eve.jsx"
+        },
+        "./umd/new-years-eve": "./dist/events/new-years-eve.umd.js",
+        "./lunar-new-year": {
+            "types": "./dist/events/lunar-new-year.d.ts",
+            "import": "./dist/events/lunar-new-year.js"
+        },
+        "./react/lunar-new-year": {
+            "types": "./dist/events/lunar-new-year-react.d.ts",
+            "import": "./src/react/lunar-new-year.jsx"
+        },
+        "./umd/lunar-new-year": "./dist/events/lunar-new-year.umd.js",
+        "./eid-al-fitr": {
+            "types": "./dist/events/eid-al-fitr.d.ts",
+            "import": "./dist/events/eid-al-fitr.js"
+        },
+        "./react/eid-al-fitr": {
+            "types": "./dist/events/eid-al-fitr-react.d.ts",
+            "import": "./src/react/eid-al-fitr.jsx"
+        },
+        "./umd/eid-al-fitr": "./dist/events/eid-al-fitr.umd.js",
+        "./valentines-day": {
+            "types": "./dist/events/valentines-day.d.ts",
+            "import": "./dist/events/valentines-day.js"
+        },
+        "./react/valentines-day": {
+            "types": "./dist/events/valentines-day-react.d.ts",
+            "import": "./src/react/valentines-day.jsx"
+        },
+        "./umd/valentines-day": "./dist/events/valentines-day.umd.js",
+        "./easter": {
+            "types": "./dist/events/easter.d.ts",
+            "import": "./dist/events/easter.js"
+        },
+        "./react/easter": {
+            "types": "./dist/events/easter-react.d.ts",
+            "import": "./src/react/easter.jsx"
+        },
+        "./umd/easter": "./dist/events/easter.umd.js",
+        "./carnival": {
+            "types": "./dist/events/carnival.d.ts",
+            "import": "./dist/events/carnival.js"
+        },
+        "./react/carnival": {
+            "types": "./dist/events/carnival-react.d.ts",
+            "import": "./src/react/carnival.jsx"
+        },
+        "./umd/carnival": "./dist/events/carnival.umd.js",
+        "./makar-sankranti": {
+            "types": "./dist/events/makar-sankranti.d.ts",
+            "import": "./dist/events/makar-sankranti.js"
+        },
+        "./react/makar-sankranti": {
+            "types": "./dist/events/makar-sankranti-react.d.ts",
+            "import": "./src/react/makar-sankranti.jsx"
+        },
+        "./umd/makar-sankranti": "./dist/events/makar-sankranti.umd.js",
+        "./navratri": {
+            "types": "./dist/events/navratri.d.ts",
+            "import": "./dist/events/navratri.js"
+        },
+        "./react/navratri": {
+            "types": "./dist/events/navratri-react.d.ts",
+            "import": "./src/react/navratri.jsx"
+        },
+        "./umd/navratri": "./dist/events/navratri.umd.js",
+        "./durga-puja": {
+            "types": "./dist/events/durga-puja.d.ts",
+            "import": "./dist/events/durga-puja.js"
+        },
+        "./react/durga-puja": {
+            "types": "./dist/events/durga-puja-react.d.ts",
+            "import": "./src/react/durga-puja.jsx"
+        },
+        "./umd/durga-puja": "./dist/events/durga-puja.umd.js",
+        "./dussehra": {
+            "types": "./dist/events/dussehra.d.ts",
+            "import": "./dist/events/dussehra.js"
+        },
+        "./react/dussehra": {
+            "types": "./dist/events/dussehra-react.d.ts",
+            "import": "./src/react/dussehra.jsx"
+        },
+        "./umd/dussehra": "./dist/events/dussehra.umd.js",
+        "./ganesh-chaturthi": {
+            "types": "./dist/events/ganesh-chaturthi.d.ts",
+            "import": "./dist/events/ganesh-chaturthi.js"
+        },
+        "./react/ganesh-chaturthi": {
+            "types": "./dist/events/ganesh-chaturthi-react.d.ts",
+            "import": "./src/react/ganesh-chaturthi.jsx"
+        },
+        "./umd/ganesh-chaturthi": "./dist/events/ganesh-chaturthi.umd.js",
+        "./krishna-janmashtami": {
+            "types": "./dist/events/krishna-janmashtami.d.ts",
+            "import": "./dist/events/krishna-janmashtami.js"
+        },
+        "./react/krishna-janmashtami": {
+            "types": "./dist/events/krishna-janmashtami-react.d.ts",
+            "import": "./src/react/krishna-janmashtami.jsx"
+        },
+        "./umd/krishna-janmashtami": "./dist/events/krishna-janmashtami.umd.js",
+        "./onam": {
+            "types": "./dist/events/onam.d.ts",
+            "import": "./dist/events/onam.js"
+        },
+        "./react/onam": {
+            "types": "./dist/events/onam-react.d.ts",
+            "import": "./src/react/onam.jsx"
+        },
+        "./umd/onam": "./dist/events/onam.umd.js",
+        "./lohri": {
+            "types": "./dist/events/lohri.d.ts",
+            "import": "./dist/events/lohri.js"
+        },
+        "./react/lohri": {
+            "types": "./dist/events/lohri-react.d.ts",
+            "import": "./src/react/lohri.jsx"
+        },
+        "./umd/lohri": "./dist/events/lohri.umd.js",
+        "./pongal": {
+            "types": "./dist/events/pongal.d.ts",
+            "import": "./dist/events/pongal.js"
+        },
+        "./react/pongal": {
+            "types": "./dist/events/pongal-react.d.ts",
+            "import": "./src/react/pongal.jsx"
+        },
+        "./umd/pongal": "./dist/events/pongal.umd.js"
     },
     "sideEffects": false,
     "files": [
@@ -83,7 +218,7 @@
     "scripts": {
         "build": "node build.js",
         "typecheck": "tsc --noEmit",
-        "test": "node test/smoke-test.js && node test/dismiss-lifecycle-test.js && node test/christmas-test.js && node test/halloween-test.js && node test/dismiss-lifecycle-test.js halloween",
+        "test": "node test/smoke-test.js && node test/dismiss-lifecycle-test.js && node test/christmas-test.js && node test/halloween-test.js && node test/dismiss-lifecycle-test.js halloween && node test/extra-festivals-test.js",
         "test:e2e": "playwright test",
         "validate:packages": "node scripts/validate-packages.mjs",
         "validate:consumer": "node scripts/validate-packages.mjs --consumer",

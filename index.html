@@ -1153,6 +1153,66 @@
                     <span class="event-swatch" style="background:#ff922b" aria-hidden="true"></span>
                     <span>Halloween</span>
                 </button>
+                <button type="button" class="event-btn" data-event="new-years-eve" aria-pressed="false">
+                    <span class="event-swatch" style="background:#fbbf24" aria-hidden="true"></span>
+                    <span>New Year's Eve</span>
+                </button>
+                <button type="button" class="event-btn" data-event="lunar-new-year" aria-pressed="false">
+                    <span class="event-swatch" style="background:#dc2626" aria-hidden="true"></span>
+                    <span>Lunar New Year</span>
+                </button>
+                <button type="button" class="event-btn" data-event="eid-al-fitr" aria-pressed="false">
+                    <span class="event-swatch" style="background:#fde68a" aria-hidden="true"></span>
+                    <span>Eid al-Fitr</span>
+                </button>
+                <button type="button" class="event-btn" data-event="valentines-day" aria-pressed="false">
+                    <span class="event-swatch" style="background:#f43f5e" aria-hidden="true"></span>
+                    <span>Valentine's Day</span>
+                </button>
+                <button type="button" class="event-btn" data-event="easter" aria-pressed="false">
+                    <span class="event-swatch" style="background:#fbcfe8" aria-hidden="true"></span>
+                    <span>Easter</span>
+                </button>
+                <button type="button" class="event-btn" data-event="carnival" aria-pressed="false">
+                    <span class="event-swatch" style="background:#a855f7" aria-hidden="true"></span>
+                    <span>Carnival</span>
+                </button>
+                <button type="button" class="event-btn" data-event="makar-sankranti" aria-pressed="false">
+                    <span class="event-swatch" style="background:#f97316" aria-hidden="true"></span>
+                    <span>Makar Sankranti</span>
+                </button>
+                <button type="button" class="event-btn" data-event="navratri" aria-pressed="false">
+                    <span class="event-swatch" style="background:#ec4899" aria-hidden="true"></span>
+                    <span>Navratri</span>
+                </button>
+                <button type="button" class="event-btn" data-event="durga-puja" aria-pressed="false">
+                    <span class="event-swatch" style="background:#ef4444" aria-hidden="true"></span>
+                    <span>Durga Puja</span>
+                </button>
+                <button type="button" class="event-btn" data-event="dussehra" aria-pressed="false">
+                    <span class="event-swatch" style="background:#f59e0b" aria-hidden="true"></span>
+                    <span>Dussehra</span>
+                </button>
+                <button type="button" class="event-btn" data-event="ganesh-chaturthi" aria-pressed="false">
+                    <span class="event-swatch" style="background:#facc15" aria-hidden="true"></span>
+                    <span>Ganesh Chaturthi</span>
+                </button>
+                <button type="button" class="event-btn" data-event="krishna-janmashtami" aria-pressed="false">
+                    <span class="event-swatch" style="background:#0d9488" aria-hidden="true"></span>
+                    <span>Krishna Janmashtami</span>
+                </button>
+                <button type="button" class="event-btn" data-event="onam" aria-pressed="false">
+                    <span class="event-swatch" style="background:#22c55e" aria-hidden="true"></span>
+                    <span>Onam</span>
+                </button>
+                <button type="button" class="event-btn" data-event="lohri" aria-pressed="false">
+                    <span class="event-swatch" style="background:#ea580c" aria-hidden="true"></span>
+                    <span>Lohri</span>
+                </button>
+                <button type="button" class="event-btn" data-event="pongal" aria-pressed="false">
+                    <span class="event-swatch" style="background:#b45309" aria-hidden="true"></span>
+                    <span>Pongal</span>
+                </button>
                 <button type="button" class="event-btn" data-event="christmas" aria-pressed="false">
                     <span class="event-swatch" style="background:#38bdf8" aria-hidden="true"></span>
                     <span>Christmas</span>
@@ -1417,6 +1477,126 @@
                     { key: 'enablePumpkins', type: 'toggle', group: 'effects', label: 'Pumpkins' }
                 ],
                 docs: [['enableBats', 'boolean', 'true', 'Show bats'], ['enablePumpkins', 'boolean', 'true', 'Show pumpkins']]
+            },
+            'new-years-eve': {
+                id: 'new-years-eve', name: "New Year's Eve", pkg: '@event-overlay/new-years-eve',
+                component: 'NewYearsEveOverlay', subtitle: "Ticking clock and falling confetti.",
+                defaults: {"enableClock":true,"enableConfetti":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableClock":true,"enableConfetti":true,"opacity":0.95} }],
+                controls: [{"key":"enableClock","type":"toggle","group":"effects","label":"Clock"},{"key":"enableConfetti","type":"toggle","group":"effects","label":"Confetti"}],
+                docs: [["enableClock","boolean","true","Show clock"],["enableConfetti","boolean","true","Show confetti"]]
+            },
+            'lunar-new-year': {
+                id: 'lunar-new-year', name: "Lunar New Year", pkg: '@event-overlay/lunar-new-year',
+                component: 'LunarNewYearOverlay', subtitle: "Swaying lanterns and red envelopes.",
+                defaults: {"enableLanterns":true,"enableEnvelopes":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableLanterns":true,"enableEnvelopes":true,"opacity":0.95} }],
+                controls: [{"key":"enableLanterns","type":"toggle","group":"effects","label":"Lanterns"},{"key":"enableEnvelopes","type":"toggle","group":"effects","label":"Envelopes"}],
+                docs: [["enableLanterns","boolean","true","Show lanterns"],["enableEnvelopes","boolean","true","Show envelopes"]]
+            },
+            'eid-al-fitr': {
+                id: 'eid-al-fitr', name: "Eid al-Fitr", pkg: '@event-overlay/eid-al-fitr',
+                component: 'EidAlFitrOverlay', subtitle: "Crescent moon and twinkling stars.",
+                defaults: {"enableCrescent":true,"enableStars":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableCrescent":true,"enableStars":true,"opacity":0.95} }],
+                controls: [{"key":"enableCrescent","type":"toggle","group":"effects","label":"Crescent"},{"key":"enableStars","type":"toggle","group":"effects","label":"Stars"}],
+                docs: [["enableCrescent","boolean","true","Show crescent"],["enableStars","boolean","true","Show stars"]]
+            },
+            'valentines-day': {
+                id: 'valentines-day', name: "Valentine's Day", pkg: '@event-overlay/valentines-day',
+                component: 'ValentinesDayOverlay', subtitle: "Gently rising floating hearts.",
+                defaults: {"enableHearts":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableHearts":true,"opacity":0.95} }],
+                controls: [{"key":"enableHearts","type":"toggle","group":"effects","label":"Hearts"}],
+                docs: [["enableHearts","boolean","true","Show hearts"]]
+            },
+            'easter': {
+                id: 'easter', name: "Easter", pkg: '@event-overlay/easter',
+                component: 'EasterOverlay', subtitle: "Decorated pastel painted eggs.",
+                defaults: {"enableEggs":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableEggs":true,"opacity":0.95} }],
+                controls: [{"key":"enableEggs","type":"toggle","group":"effects","label":"Eggs"}],
+                docs: [["enableEggs","boolean","true","Show eggs"]]
+            },
+            'carnival': {
+                id: 'carnival', name: "Carnival", pkg: '@event-overlay/carnival',
+                component: 'CarnivalOverlay', subtitle: "Festive masks and colorful streamers.",
+                defaults: {"enableMasks":true,"enableStreamers":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableMasks":true,"enableStreamers":true,"opacity":0.95} }],
+                controls: [{"key":"enableMasks","type":"toggle","group":"effects","label":"Masks"},{"key":"enableStreamers","type":"toggle","group":"effects","label":"Streamers"}],
+                docs: [["enableMasks","boolean","true","Show masks"],["enableStreamers","boolean","true","Show streamers"]]
+            },
+            'makar-sankranti': {
+                id: 'makar-sankranti', name: "Makar Sankranti", pkg: '@event-overlay/makar-sankranti',
+                component: 'MakarSankrantiOverlay', subtitle: "Colorful swaying kites with tails.",
+                defaults: {"enableKites":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableKites":true,"opacity":0.95} }],
+                controls: [{"key":"enableKites","type":"toggle","group":"effects","label":"Kites"}],
+                docs: [["enableKites","boolean","true","Show kites"]]
+            },
+            'navratri': {
+                id: 'navratri', name: "Navratri", pkg: '@event-overlay/navratri',
+                component: 'NavratriOverlay', subtitle: "Dandiya sticks and circular patterns.",
+                defaults: {"enableDandiya":true,"enablePatterns":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableDandiya":true,"enablePatterns":true,"opacity":0.95} }],
+                controls: [{"key":"enableDandiya","type":"toggle","group":"effects","label":"Dandiya"},{"key":"enablePatterns","type":"toggle","group":"effects","label":"Patterns"}],
+                docs: [["enableDandiya","boolean","true","Show dandiya"],["enablePatterns","boolean","true","Show patterns"]]
+            },
+            'durga-puja': {
+                id: 'durga-puja', name: "Durga Puja", pkg: '@event-overlay/durga-puja',
+                component: 'DurgaPujaOverlay', subtitle: "Dhak drums and drifting flowers.",
+                defaults: {"enableDhak":true,"enableFlowers":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableDhak":true,"enableFlowers":true,"opacity":0.95} }],
+                controls: [{"key":"enableDhak","type":"toggle","group":"effects","label":"Dhak Drums"},{"key":"enableFlowers","type":"toggle","group":"effects","label":"Flowers"}],
+                docs: [["enableDhak","boolean","true","Show dhak drums"],["enableFlowers","boolean","true","Show flowers"]]
+            },
+            'dussehra': {
+                id: 'dussehra', name: "Dussehra", pkg: '@event-overlay/dussehra',
+                component: 'DussehraOverlay', subtitle: "Bow motif and golden spark trails.",
+                defaults: {"enableBow":true,"enableTrails":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableBow":true,"enableTrails":true,"opacity":0.95} }],
+                controls: [{"key":"enableBow","type":"toggle","group":"effects","label":"Bow"},{"key":"enableTrails","type":"toggle","group":"effects","label":"Golden Trails"}],
+                docs: [["enableBow","boolean","true","Show bow"],["enableTrails","boolean","true","Show golden trails"]]
+            },
+            'ganesh-chaturthi': {
+                id: 'ganesh-chaturthi', name: "Ganesh Chaturthi", pkg: '@event-overlay/ganesh-chaturthi',
+                component: 'GaneshChaturthiOverlay', subtitle: "Modaks and falling marigolds.",
+                defaults: {"enableModaks":true,"enableMarigolds":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableModaks":true,"enableMarigolds":true,"opacity":0.95} }],
+                controls: [{"key":"enableModaks","type":"toggle","group":"effects","label":"Modaks"},{"key":"enableMarigolds","type":"toggle","group":"effects","label":"Marigolds"}],
+                docs: [["enableModaks","boolean","true","Show modaks"],["enableMarigolds","boolean","true","Show marigolds"]]
+            },
+            'krishna-janmashtami': {
+                id: 'krishna-janmashtami', name: "Krishna Janmashtami", pkg: '@event-overlay/krishna-janmashtami',
+                component: 'KrishnaJanmashtamiOverlay', subtitle: "Flute and peacock feathers.",
+                defaults: {"enableFlute":true,"enableFeathers":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableFlute":true,"enableFeathers":true,"opacity":0.95} }],
+                controls: [{"key":"enableFlute","type":"toggle","group":"effects","label":"Flute"},{"key":"enableFeathers","type":"toggle","group":"effects","label":"Feathers"}],
+                docs: [["enableFlute","boolean","true","Show flute"],["enableFeathers","boolean","true","Show feathers"]]
+            },
+            'onam': {
+                id: 'onam', name: "Onam", pkg: '@event-overlay/onam',
+                component: 'OnamOverlay', subtitle: "Concentric floral pookalam rings.",
+                defaults: {"enablePookalam":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enablePookalam":true,"opacity":0.95} }],
+                controls: [{"key":"enablePookalam","type":"toggle","group":"effects","label":"Pookalam"}],
+                docs: [["enablePookalam","boolean","true","Show pookalam"]]
+            },
+            'lohri': {
+                id: 'lohri', name: "Lohri", pkg: '@event-overlay/lohri',
+                component: 'LohriOverlay', subtitle: "Glowing bonfire and rising sparks.",
+                defaults: {"enableBonfire":true,"enableSparks":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enableBonfire":true,"enableSparks":true,"opacity":0.95} }],
+                controls: [{"key":"enableBonfire","type":"toggle","group":"effects","label":"Bonfire"},{"key":"enableSparks","type":"toggle","group":"effects","label":"Sparks"}],
+                docs: [["enableBonfire","boolean","true","Show bonfire"],["enableSparks","boolean","true","Show sparks"]]
+            },
+            'pongal': {
+                id: 'pongal', name: "Pongal", pkg: '@event-overlay/pongal',
+                component: 'PongalOverlay', subtitle: "Decorated pot and sugarcane.",
+                defaults: {"enablePot":true,"enableSugarcane":true,"opacity":0.95},
+                presets: [{ name: 'Festive', cfg: {"enablePot":true,"enableSugarcane":true,"opacity":0.95} }],
+                controls: [{"key":"enablePot","type":"toggle","group":"effects","label":"Pot"},{"key":"enableSugarcane","type":"toggle","group":"effects","label":"Sugarcane"}],
+                docs: [["enablePot","boolean","true","Show pot"],["enableSugarcane","boolean","true","Show sugarcane"]]
             },
             'christmas': {
                 id: 'christmas',
