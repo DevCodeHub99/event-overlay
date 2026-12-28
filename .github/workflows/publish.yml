@@ -170,6 +170,17 @@ jobs:
           for pkg_json in ./packages/*/package.json; do
             name="$(node -p "require('$pkg_json').name")"
             version="$(node -p "require('$pkg_json').version")"
-            live="$(npm view "$name@$version" version)"
+            live=""
+            for attempt in $(seq 1 24); do
+              if live="$(npm view "$name@$version" version --prefer-online 2>/dev/null)" && [ "$live" = "$version" ]; then
+                break
+              fi
+              if [ "$attempt" -eq 24 ]; then
+                echo "FAIL: $name@$version not visible on npm registry after retries" >&2
+                exit 1
+              fi
+              echo "WAIT: $name@$version still propagating on npm (attempt $attempt/24); retrying in 10s..."
+              sleep 10
+            done
             echo "VERIFIED: $name@$live"
           done
