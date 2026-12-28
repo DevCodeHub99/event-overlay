@@ -12,7 +12,7 @@
  * @module event-overlay/events/diwali
  */
 
-import { filterInPlace, randomRange } from '../core/utils.js';
+import { filterInPlace, normalizeRgbColors, randomRange } from '../core/utils.js';
 
 export const DIWALI_COLORS = [
     { r: 255, g: 215, b: 0 },   // Royal Gold
@@ -535,8 +535,12 @@ export const DiwaliEvent = {
     id: 'diwali',
     name: 'Diwali Festival of Lights',
 
-    init(engine, options = {}) {
-        this.engine = engine;
+    init(ctxOrEngine, widthOrOptions = {}, height, options = {}) {
+        const isFourArg = typeof widthOrOptions === 'number';
+        const width = isFourArg ? widthOrOptions : (typeof window !== 'undefined' ? window.innerWidth : 1200);
+        const resolvedOpts = isFourArg ? options : widthOrOptions;
+        this.engine = isFourArg ? null : ctxOrEngine;
+        options = resolvedOpts && typeof resolvedOpts === 'object' ? resolvedOpts : {};
         this.options = options;
         this.sparks = [];
         this.rockets = [];
@@ -545,14 +549,19 @@ export const DiwaliEvent = {
         this.diyas = [];
         this.skyLanterns = [];
 
+        const isMobile = Number.isFinite(width) && width > 0 && width < 768;
+        this.reducedMotion = Boolean(options.reducedMotion);
+        this.maxSparks = this.reducedMotion ? 120 : (isMobile ? 420 : MAX_SPARKS);
+        this._lastBurstTime = 0;
+
         // Configuration
-        this.colors = options.colors || DIWALI_COLORS;
-        this.enableFireworks = options.enableFireworks !== false;
+        this.colors = normalizeRgbColors(options.colors, DIWALI_COLORS);
+        this.enableFireworks = this.reducedMotion ? false : (options.enableFireworks !== false);
         this.enableDiyas = options.enableDiyas !== false;
-        this.enableFountains = options.enableFountains !== false;
-        this.enableSpinners = options.enableSpinners !== false;
+        this.enableFountains = this.reducedMotion ? false : (options.enableFountains !== false);
+        this.enableSpinners = this.reducedMotion ? false : (options.enableSpinners !== false);
         this.enableLanterns = options.enableLanterns !== false;
-        this.sparklerCursor = options.sparklerCursor !== false;
+        this.sparklerCursor = this.reducedMotion ? false : (options.sparklerCursor !== false);
 
         // Timers
         this.lastRocketTime = 0;
@@ -597,7 +606,7 @@ export const DiwaliEvent = {
     },
 
     emitSparkler(x, y) {
-        if (this.sparks.length >= MAX_SPARKS) return;
+        if (this.reducedMotion || this.sparks.length >= (this.maxSparks || MAX_SPARKS)) return;
         const sparkCount = Math.floor(randomRange(2, 5));
         for (let i = 0; i < sparkCount; i++) {
             const angle = Math.random() * Math.PI * 2;
@@ -622,12 +631,18 @@ export const DiwaliEvent = {
     },
 
     triggerBurst(x, y) {
+        if (this.reducedMotion) return 0;
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (now - (this._lastBurstTime || 0) < 120) return 0;
+        this._lastBurstTime = now;
+        const cap = this.maxSparks || MAX_SPARKS;
         // Direct tap/click triggers instant aerial burst + launches rocket
         const color = this.colors[Math.floor(Math.random() * this.colors.length)];
         const burstCount = Math.floor(randomRange(60, 95));
+        let emitted = 0;
 
         for (let i = 0; i < burstCount; i++) {
-            if (this.sparks.length >= MAX_SPARKS) break;
+            if (this.sparks.length >= cap) break;
             const angle = Math.random() * Math.PI * 2;
             const speed = randomRange(2.5, 9.0);
             this.sparks.push(new SparkParticle(
@@ -645,7 +660,9 @@ export const DiwaliEvent = {
                     trail: true
                 }
             ));
+            emitted++;
         }
+        return emitted;
     },
 
     update(time, delta, width, height) {

@@ -115,6 +115,18 @@ function rgbToString(c, alpha = 1) {
     return `rgba(${c.r},${c.g},${c.b},${clamp(alpha, 0, 1)})`;
 }
 
+function safeInt(val, min, max, fallback) {
+    return typeof val === 'number' && Number.isFinite(val) ? Math.round(clamp(val, min, max)) : fallback;
+}
+
+function normalizeRgbColors(input, fallback) {
+    if (!Array.isArray(input)) return fallback;
+    const valid = input
+        .filter((c) => c && Number.isFinite(c.r) && Number.isFinite(c.g) && Number.isFinite(c.b))
+        .map((c) => ({ r: Math.round(clamp(c.r, 0, 255)), g: Math.round(clamp(c.g, 0, 255)), b: Math.round(clamp(c.b, 0, 255)) }));
+    return valid.length > 0 ? valid : fallback;
+}
+
 
 // ─── CORE ENGINE ───
 /**
@@ -1310,11 +1322,18 @@ const HoliEvent = {
         options = options && typeof options === 'object' ? options : {};
         const w = (Number.isFinite(width) && width > 0) ? width : (typeof window !== 'undefined' ? window.innerWidth : 800);
         const h = (Number.isFinite(height) && height > 0) ? height : (typeof window !== 'undefined' ? window.innerHeight : 600);
+        const isMobile = w < 768;
 
-        this.colors = options.colors || HOLI_COLORS;
-        this.maxBalloons = options.maxBalloons ?? 15;
-        this.maxPichkaaris = options.maxPichkaaris ?? 4;
+        this.reducedMotion = Boolean(options.reducedMotion);
+        this.colors = normalizeRgbColors(options.colors, HOLI_COLORS);
+        this.maxBalloons = safeInt(options.maxBalloons, 0, 30, isMobile ? 7 : 15);
+        this.maxPichkaaris = safeInt(options.maxPichkaaris, 0, 10, isMobile ? 2 : 4);
+        if (this.reducedMotion) {
+            this.maxBalloons = Math.min(this.maxBalloons, 3);
+            this.maxPichkaaris = 0;
+        }
         this.showAmbient = options.showAmbient ?? true;
+        this._lastBurstTime = 0;
 
         this.balloons = [];
         this.splashes = [];
@@ -1346,9 +1365,18 @@ const HoliEvent = {
     },
 
     triggerBurst(x, y) {
+        if (this.reducedMotion) return 0;
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (now - (this._lastBurstTime || 0) < 120) return 0;
+        this._lastBurstTime = now;
+        if (!Array.isArray(this.splashes)) this.splashes = [];
+        while (this.splashes.length >= MAX_SPLASHES) {
+            this.splashes.shift();
+        }
         const colors = this.colors || HOLI_COLORS;
         const color = colors[Math.floor(Math.random() * colors.length)];
         this.splashes.push(new Splash(x, y, color, randomRange(18, 32)));
+        return 1;
     },
 
     update(time, delta, width, height) {
@@ -2154,14 +2182,28 @@ const IndependenceDayEvent = {
         const h = Number.isFinite(height) && height > 0 ? height : 600;
         width = w;
         height = h;
-        this.maxFlags = options.maxFlags ?? 3;
-        this.maxKites = options.maxKites ?? 6;
-        this.maxJets = options.maxJets ?? 2;
-        this.maxFireworks = options.maxFireworks ?? 3;
-        this.maxPetals = options.maxPetals ?? 35;
+        const isMobile = width < 768;
+        this.reducedMotion = Boolean(options.reducedMotion);
+        this.maxFlags = safeInt(options.maxFlags, 0, 12, isMobile ? 2 : 3);
+        this.maxKites = safeInt(options.maxKites, 0, 20, isMobile ? 3 : 6);
+        this.maxJets = safeInt(options.maxJets, 0, 6, isMobile ? 1 : 2);
+        this.maxFireworks = safeInt(options.maxFireworks, 0, 10, isMobile ? 2 : 3);
+        this.maxPetals = safeInt(options.maxPetals, 0, 80, isMobile ? 16 : 35);
+        if (this.reducedMotion) {
+            this.maxFlags = Math.min(this.maxFlags, 1);
+            this.maxKites = Math.min(this.maxKites, 2);
+            this.maxJets = 0;
+            this.maxFireworks = 0;
+            this.maxPetals = Math.min(this.maxPetals, 10);
+        }
         this.showGlow = options.showGlow ?? true;
         this.showWave = options.showWave ?? true;
-        this.waveOpacity = options.waveOpacity ?? 0.65;
+        this.waveOpacity = typeof options.waveOpacity === 'number' && Number.isFinite(options.waveOpacity)
+            ? clamp(options.waveOpacity, 0, 1)
+            : 0.65;
+        this._lastBurstTime = 0;
+        this._width = width;
+        this._height = height;
 
         this.silkWave = new TricolorSilkWave();
 
@@ -2196,13 +2238,20 @@ const IndependenceDayEvent = {
     },
 
     resize(width, height) {
-        // Dynamic handling
+        if (Number.isFinite(width) && width > 0) this._width = width;
+        if (Number.isFinite(height) && height > 0) this._height = height;
     },
 
     triggerBurst(x, y) {
-        if (this.fireworks) {
-            this.fireworks.push(new FireworkBurst(window.innerWidth, window.innerHeight, x, y));
-        }
+        if (this.reducedMotion || !this.fireworks) return 0;
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (now - (this._lastBurstTime || 0) < 120) return 0;
+        if (this.fireworks.length >= Math.max(this.maxFireworks || 3, 6)) return 0;
+        this._lastBurstTime = now;
+        const w = this._width || (typeof window !== 'undefined' ? window.innerWidth : 800);
+        const h = this._height || (typeof window !== 'undefined' ? window.innerHeight : 600);
+        this.fireworks.push(new FireworkBurst(w, h, x, y));
+        return 1;
     },
 
     update(time, delta, width, height) {
@@ -2846,8 +2895,12 @@ const DiwaliEvent = {
     id: 'diwali',
     name: 'Diwali Festival of Lights',
 
-    init(engine, options = {}) {
-        this.engine = engine;
+    init(ctxOrEngine, widthOrOptions = {}, height, options = {}) {
+        const isFourArg = typeof widthOrOptions === 'number';
+        const width = isFourArg ? widthOrOptions : (typeof window !== 'undefined' ? window.innerWidth : 1200);
+        const resolvedOpts = isFourArg ? options : widthOrOptions;
+        this.engine = isFourArg ? null : ctxOrEngine;
+        options = resolvedOpts && typeof resolvedOpts === 'object' ? resolvedOpts : {};
         this.options = options;
         this.sparks = [];
         this.rockets = [];
@@ -2856,14 +2909,19 @@ const DiwaliEvent = {
         this.diyas = [];
         this.skyLanterns = [];
 
+        const isMobile = Number.isFinite(width) && width > 0 && width < 768;
+        this.reducedMotion = Boolean(options.reducedMotion);
+        this.maxSparks = this.reducedMotion ? 120 : (isMobile ? 420 : MAX_SPARKS);
+        this._lastBurstTime = 0;
+
         // Configuration
-        this.colors = options.colors || DIWALI_COLORS;
-        this.enableFireworks = options.enableFireworks !== false;
+        this.colors = normalizeRgbColors(options.colors, DIWALI_COLORS);
+        this.enableFireworks = this.reducedMotion ? false : (options.enableFireworks !== false);
         this.enableDiyas = options.enableDiyas !== false;
-        this.enableFountains = options.enableFountains !== false;
-        this.enableSpinners = options.enableSpinners !== false;
+        this.enableFountains = this.reducedMotion ? false : (options.enableFountains !== false);
+        this.enableSpinners = this.reducedMotion ? false : (options.enableSpinners !== false);
         this.enableLanterns = options.enableLanterns !== false;
-        this.sparklerCursor = options.sparklerCursor !== false;
+        this.sparklerCursor = this.reducedMotion ? false : (options.sparklerCursor !== false);
 
         // Timers
         this.lastRocketTime = 0;
@@ -2908,7 +2966,7 @@ const DiwaliEvent = {
     },
 
     emitSparkler(x, y) {
-        if (this.sparks.length >= MAX_SPARKS) return;
+        if (this.reducedMotion || this.sparks.length >= (this.maxSparks || MAX_SPARKS)) return;
         const sparkCount = Math.floor(randomRange(2, 5));
         for (let i = 0; i < sparkCount; i++) {
             const angle = Math.random() * Math.PI * 2;
@@ -2933,12 +2991,18 @@ const DiwaliEvent = {
     },
 
     triggerBurst(x, y) {
+        if (this.reducedMotion) return 0;
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (now - (this._lastBurstTime || 0) < 120) return 0;
+        this._lastBurstTime = now;
+        const cap = this.maxSparks || MAX_SPARKS;
         // Direct tap/click triggers instant aerial burst + launches rocket
         const color = this.colors[Math.floor(Math.random() * this.colors.length)];
         const burstCount = Math.floor(randomRange(60, 95));
+        let emitted = 0;
 
         for (let i = 0; i < burstCount; i++) {
-            if (this.sparks.length >= MAX_SPARKS) break;
+            if (this.sparks.length >= cap) break;
             const angle = Math.random() * Math.PI * 2;
             const speed = randomRange(2.5, 9.0);
             this.sparks.push(new SparkParticle(
@@ -2956,7 +3020,9 @@ const DiwaliEvent = {
                     trail: true
                 }
             ));
+            emitted++;
         }
+        return emitted;
     },
 
     update(time, delta, width, height) {

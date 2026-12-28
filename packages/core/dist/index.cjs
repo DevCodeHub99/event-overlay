@@ -118,6 +118,18 @@ function rgbToString(c, alpha = 1) {
     return `rgba(${c.r},${c.g},${c.b},${clamp(alpha, 0, 1)})`;
 }
 
+function safeInt(val, min, max, fallback) {
+    return typeof val === 'number' && Number.isFinite(val) ? Math.round(clamp(val, min, max)) : fallback;
+}
+
+function normalizeRgbColors(input, fallback) {
+    if (!Array.isArray(input)) return fallback;
+    const valid = input
+        .filter((c) => c && Number.isFinite(c.r) && Number.isFinite(c.g) && Number.isFinite(c.b))
+        .map((c) => ({ r: Math.round(clamp(c.r, 0, 255)), g: Math.round(clamp(c.g, 0, 255)), b: Math.round(clamp(c.b, 0, 255)) }));
+    return valid.length > 0 ? valid : fallback;
+}
+
 
 /**
  * 🎆 Event Overlay Engine — Core Kernel (Optimized)
